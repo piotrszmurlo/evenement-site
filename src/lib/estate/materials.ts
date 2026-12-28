@@ -2,7 +2,8 @@ import materials from '../../data/estate-materials.json';
 
 export interface SurfaceOption {
   label?: string;
-  color: string;
+  /** Tints the texture. Defaults to the material's color in estate.glb. */
+  color?: string;
   roughness?: number;
   metalness?: number;
   texture?: string;

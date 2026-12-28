@@ -38,7 +38,7 @@ const ROOM_SHOTS: Record<string, Shot> = {
   '0.2': [[3.6, 1.6, 7], [1, 1.1, 8]],
   '0.3': [[2.25, 1.65, 7.05], [1.5, 0.9, 5.2]],
   '0.4': [[1.5, 1.55, 3.9], [5.2, 1.1, 1.6]],
-  '0.5': [[6.8, 1.7, 10.1], [4.8, 1, 5.5]],
+  '0.5': [[4.3, 1.9, 10.35], [5.75, 0.8, 7.2]],
   '1.1': [[3.3, 4.65, 7], [2.5, 4.1, 3.6]],
   '1.2': [[4.05, 4.6, 5.2], [7, 3.9, 5]],
   '1.3': [[0.75, 4.6, 0.8], [3.2, 3.8, 2.4]],
@@ -145,7 +145,7 @@ export class EstateViewer {
     for (const name of materials) {
       const material = this.#materials.get(name);
       if (!material) throw new Error(`Material "${name}" is missing from the estate model`);
-      material.color.set(option.color);
+      if (option.color) material.color.set(option.color);
       material.map = map;
       if (option.roughness !== undefined) material.roughness = option.roughness;
       if (option.metalness !== undefined) material.metalness = option.metalness;
@@ -240,11 +240,12 @@ export class EstateViewer {
     if (!this.#listeners.signal.aborted) this.#renderer.setAnimationLoop((time) => this.#animate(time));
   }
 
-  #matchRoofTrim({ color, seams = false }: SurfaceOption) {
+  #matchRoofTrim({ seams = false }: SurfaceOption) {
+    const { color } = this.#materials.get('Pokrycie_dachu')!;
     const ribs = this.#materials.get('Rabki_dachu')!;
     ribs.visible = seams;
-    ribs.color.set(color);
-    this.#materials.get('Kalenica')!.color.set(color);
+    ribs.color.copy(color);
+    this.#materials.get('Kalenica')!.color.copy(color);
   }
 
   #texture(name: string, repeat: number) {

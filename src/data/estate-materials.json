@@ -58,6 +58,15 @@
     "Plytki": { "texture": "wall-tile", "color": "#ffffff" },
     "Cegla": { "texture": "clinker", "color": "#ffffff" },
     "Trawa": { "texture": "grass", "color": "#fffff3" },
-    "Kostka": { "texture": "paving", "color": "#ffffff" }
+    "Kostka": { "texture": "paving", "color": "#ffffff" },
+    "Jastrych": { "texture": "concrete" },
+    "Blat": { "texture": "terrazzo" },
+    "Dywan": { "texture": "rug" },
+    "Zaslona": { "texture": "fabric" },
+    "Tkanina_jasna": { "texture": "fabric" },
+    "Tkanina_szara": { "texture": "fabric" },
+    "Tkanina_zielona": { "texture": "fabric" },
+    "Tkanina_ruda": { "texture": "fabric" },
+    "Tkanina_niebieska": { "texture": "fabric" }
   }
 }

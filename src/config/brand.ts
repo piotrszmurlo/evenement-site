@@ -41,7 +41,7 @@ export const brand = {
   },
 
   // ── Colour Palette ─────────────────────────────────────────────────────────
-  // Core: white · charcoal #292728 · orange #F87216 (dark backgrounds) / #C2410C (buttons, light backgrounds) · stone secondary
+  // Core: white · charcoal #292728 · orange #F87216 · stone secondary
   // Neutrals stay warm-neutral gray (no green cast). Orange is CTA-only.
   // Mirror these hex values in src/styles/theme.css.
   colors: {
@@ -52,7 +52,6 @@ export const brand = {
 
     // Orange - CTAs and highlights
     accent:       '#F87216',
-    accentStrong: '#C2410C',
     accentFg:     '#ffffff',
 
     // Stone - secondary accents (e.g. reserved status), not green

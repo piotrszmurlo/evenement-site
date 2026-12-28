@@ -65,7 +65,7 @@ const roomsLabel = (rooms: number) => {
                   class:list={[
                     'text-sm font-semibold tracking-wide',
                     unit.status === 'available'
-                      ? 'text-accent-strong'
+                      ? 'text-accent'
                       : unit.status === 'reserved'
                         ? 'text-secondary'
                         : 'text-text-muted',
@@ -99,7 +99,7 @@ const roomsLabel = (rooms: number) => {
                   href={unit.floorPlanUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent-strong"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent"
                 >
                   Rzuty
                   <svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -112,7 +112,7 @@ const roomsLabel = (rooms: number) => {
                 <a
                   href={unitInquiryHref(unit.unitNumber)}
                   data-astro-prefetch="hover"
-                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent-strong"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent"
                 >
                   Zapytaj o {unit.unitNumber}
                   <svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">

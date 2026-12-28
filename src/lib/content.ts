@@ -41,6 +41,12 @@ export interface Investment {
   units: Unit[];
 }
 
+export interface PostalAddress {
+  street: string;
+  postalCode: string;
+  city: string;
+}
+
 export interface DeveloperContact {
   name: string;
   phone: string;
@@ -48,11 +54,8 @@ export interface DeveloperContact {
   legalForm?: string;
   nip?: string;
   regon?: string;
-  registeredAddress: {
-    street: string;
-    postalCode: string;
-    city: string;
-  };
+  registeredAddress: PostalAddress;
+  salesOfficeAddress: PostalAddress;
 }
 
 interface SiteContent {
@@ -62,6 +65,14 @@ interface SiteContent {
 }
 
 const IMAGE_URL = { url: true } as const;
+
+const CMS_ADDRESS = {
+  city: true,
+  street: true,
+  buildingNumber: true,
+  unitNumber: true,
+  postalCode: true,
+} as const;
 
 const SITE_CONTENT_QUERY = {
   content: {
@@ -77,13 +88,8 @@ const SITE_CONTENT_QUERY = {
       legalForm: true,
       nip: true,
       regon: true,
-      registeredAddress: {
-        city: true,
-        street: true,
-        buildingNumber: true,
-        unitNumber: true,
-        postalCode: true,
-      },
+      registeredAddress: CMS_ADDRESS,
+      salesOfficeAddress: CMS_ADDRESS,
     },
     investments: {
       items: {
@@ -186,9 +192,6 @@ async function queryCmsContent() {
 }
 
 function toDeveloperContact(developer: CmsDeveloper): DeveloperContact {
-  const { street, buildingNumber, unitNumber, postalCode, city } = developer.registeredAddress;
-  const building = [buildingNumber, unitNumber?.trim()].filter(Boolean).join('/');
-
   return {
     name: developer.name,
     phone: developer.phone,
@@ -196,12 +199,16 @@ function toDeveloperContact(developer: CmsDeveloper): DeveloperContact {
     legalForm: optionalText(developer.legalForm),
     nip: optionalText(developer.nip),
     regon: optionalText(developer.regon),
-    registeredAddress: {
-      street: `${street} ${building}`,
-      postalCode,
-      city,
-    },
+    registeredAddress: toPostalAddress(developer.registeredAddress),
+    salesOfficeAddress: toPostalAddress(developer.salesOfficeAddress),
   };
+}
+
+function toPostalAddress(address: CmsDeveloper['registeredAddress' | 'salesOfficeAddress']): PostalAddress {
+  const { street, buildingNumber, unitNumber, postalCode, city } = address;
+  const building = [buildingNumber, unitNumber?.trim()].filter(Boolean).join('/');
+
+  return { street: `${street} ${building}`, postalCode, city };
 }
 
 function toInvestment(investment: CmsInvestment, path: string, errors: ContentErrors): Investment {

@@ -96,12 +96,23 @@ const openUnitNumbers = (await getInvestments())
 
         <div>
           <p class="topper text-text-muted">
-            Siedziba
+            Główne miejsce wykonywania działalności
           </p>
           <p class="mt-2 text-base text-text">
             {contact.registeredAddress.street}
             <br />
             {contact.registeredAddress.postalCode} {contact.registeredAddress.city}
+          </p>
+        </div>
+
+        <div>
+          <p class="topper text-text-muted">
+            Adres lokalu, w którym prowadzona jest sprzedaż
+          </p>
+          <p class="mt-2 text-base text-text">
+            {contact.salesOfficeAddress.street}
+            <br />
+            {contact.salesOfficeAddress.postalCode} {contact.salesOfficeAddress.city}
           </p>
         </div>
 

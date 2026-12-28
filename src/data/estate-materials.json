@@ -42,12 +42,12 @@
     },
     "driveway": {
       "label": "Droga dojazdowa",
-      "materials": ["Zwir"],
-      "modelTileSizeM": 2.5,
-      "selected": "gravel",
+      "materials": ["Behaton"],
+      "modelTileSizeM": 1.32,
+      "selected": "access-paving",
       "options": {
-        "gravel": { "label": "Żwir (projekt budowlany)", "color": "#f9f3e6", "roughness": 1, "texture": "gravel", "tileSizeM": 2.5 },
-        "paving": { "label": "Kostka brukowa", "color": "#ffffff", "roughness": 0.85, "texture": "paving", "tileSizeM": 1.2 },
+        "access-paving": { "label": "Kostka behaton, jak na istniejącej drodze", "color": "#ffffff", "roughness": 0.9, "texture": "access-paving", "tileSizeM": 1.32 },
+        "paving": { "label": "Kostka prostokątna, szara", "color": "#ffffff", "roughness": 0.85, "texture": "paving", "tileSizeM": 1.2 },
         "asphalt": { "label": "Asfalt", "color": "#56585a", "roughness": 0.95 }
       }
     }

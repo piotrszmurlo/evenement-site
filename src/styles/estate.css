@@ -1,18 +1,22 @@
 .estate-view {
   --site-header: 69px;
-  --section-nav: 56px;
   scroll-margin-top: var(--site-header);
 }
 
 .estate-stage {
+  position: relative;
+  height: 50svh;
+}
+
+.estate-walk .estate-stage {
   position: sticky;
   top: var(--site-header);
   z-index: 10;
-  height: 56dvh;
+  height: 42svh;
 }
 
 .estate-panel {
-  padding: 1.5rem 1rem 2.5rem;
+  padding: 1.25rem 1rem 1.5rem;
 }
 
 @media (width >= 64rem) {
@@ -21,6 +25,8 @@
   }
 
   .estate-walk {
+    --house-heading: 10.75rem;
+    --walk-height: clamp(30rem, 100svh - var(--site-header) - var(--house-heading), 48rem);
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) minmax(20rem, 1fr);
   }
@@ -28,20 +34,17 @@
   .estate-explorer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 25rem;
-    height: calc(100dvh - var(--site-header) - var(--section-nav));
-    min-height: 32.5rem;
+    --next-section-peek: 6.5rem;
+    height: calc(100svh - var(--site-header) - var(--next-section-peek));
+    min-height: 36rem;
   }
 
-  .estate-stage {
-    position: relative;
-    top: 0;
+  .estate-explorer .estate-stage {
     height: auto;
   }
 
   .estate-walk .estate-stage {
-    position: sticky;
-    top: var(--site-header);
-    height: min(100dvh - var(--site-header), 48rem);
+    height: var(--walk-height);
   }
 
   .estate-explorer .estate-panel {
@@ -57,7 +60,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
   cursor: grab;
 }
 
@@ -217,16 +219,12 @@
 .estate-room-label {
   padding: 2px 5px;
   background: rgb(255 255 255 / 0.94);
+  font-family: var(--font-heading);
   font-size: 0.71875rem;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   white-space: nowrap;
-}
-
-.estate-room-label b {
-  display: block;
-  font-family: var(--font-heading);
-  font-weight: 600;
 }
 
 .estate-room-label:hover {
@@ -250,15 +248,13 @@
 .plan {
   display: block;
   width: 100%;
-  max-height: 34rem;
+  max-height: 36rem;
 }
 
-.estate-walk .plan {
-  max-height: 27rem;
-}
-
-.estate-walk [data-floor-panel] h3 {
-  display: none;
+@media (width >= 64rem) {
+  .estate-walk .plan {
+    max-height: calc(var(--walk-height) - 8.5rem);
+  }
 }
 
 .plan-room {

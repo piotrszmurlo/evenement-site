@@ -71,17 +71,3 @@ test.describe('Investment gallery', () => {
     });
   }
 });
-
-test('only one price history is open at a time', async ({ page }) => {
-  await page.goto(INVESTMENT_PATH);
-  const histories = page.locator('[data-price-history]');
-  const openHistories = page.locator('[data-price-history][open]');
-
-  await histories.nth(0).locator('summary').click();
-  await expect(openHistories).toHaveCount(1);
-  await histories.nth(1).locator('summary').click();
-  await expect(histories.nth(1)).toHaveAttribute('open');
-  await expect(openHistories).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  await expect(openHistories).toHaveCount(0);
-});

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Unit inquiry', () => {
   test('carries the chosen house to the contact page', async ({ page }) => {
-    await page.goto('/inwestycje/sloneczna-polana-iv/');
+    await page.goto('/inwestycje/sloneczna-polana-iv/#sp1');
     await page.getByRole('link', { name: 'Zapytaj o SP1' }).click();
 
     await expect(page.getByText('Pytasz o dom SP1')).toBeVisible();

@@ -13,23 +13,24 @@ async function startModel(page: Page, finalState: 'ready' | 'failed') {
 }
 
 test.describe('Estate explorer', () => {
-  test('leads from the list through a house and floor plan into a room', async ({ page }) => {
+  test('shows each house once and leads from the list to its page', async ({ page }) => {
     await page.goto(INVESTMENT_PATH);
     const explorer = explorerIn(page);
 
-    await explorer.getByRole('button', { name: /^SP4/ }).first().click();
+    await expect(page.getByText('776 100 zł').filter({ visible: true })).toHaveCount(4);
+    await explorer.getByRole('button', { name: /^SP4/ }).click();
     await expect(page).toHaveURL(/#sp4$/);
     const house = page.getByRole('region', { name: 'Dom SP4' });
     await expect(house.getByRole('link', { name: 'Zapytaj o SP4' })).toBeVisible();
 
-    await house.getByRole('button', { name: 'Zajrzyj do środka' }).click();
-    const livingRoom = house.getByRole('button', { name: /^Salon z kuchnią/ }).first();
-    await livingRoom.click();
-    await expect(livingRoom).toHaveAttribute('aria-pressed', 'true');
-
     await house.getByRole('button', { name: 'Wszystkie domy' }).click();
     await expect(house).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`${INVESTMENT_PATH}$`));
+
+    await explorer.getByRole('button', { name: /^SP2/ }).click();
+    await page.getByRole('link', { name: 'Wejdź do środka' }).click();
+    await expect(page.getByRole('heading', { name: 'Dom SP2', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Historia ceny' })).toBeVisible();
   });
 
   test('opens the house from a shared link', async ({ page }) => {
@@ -37,7 +38,7 @@ test.describe('Estate explorer', () => {
     await expect(page.getByRole('region', { name: 'Dom SP6' })).toBeVisible();
   });
 
-  test('model loads, takes picks and lets visitors walk between rooms', async ({ page }) => {
+  test('model loads and takes picks', async ({ page }) => {
     test.setTimeout(MODEL_LOAD_TIMEOUT_MS * 2);
     await page.goto(INVESTMENT_PATH);
     const explorer = explorerIn(page);
@@ -45,11 +46,6 @@ test.describe('Estate explorer', () => {
 
     await explorer.getByRole('button', { name: 'Dom SP1', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Dom SP1' })).toBeVisible();
-    await explorer.getByRole('button', { name: 'Piętro' }).click();
-    await page.locator('.estate-room-label', { hasText: 'Pokój 1' }).click();
-    await expect(page.locator('[data-room-title]')).toHaveText('Pokój 1');
-    await explorer.getByRole('button', { name: 'Następne pomieszczenie' }).click();
-    await expect(page.locator('[data-room-title]')).toHaveText('Pokój 2');
   });
 
   test('scrolling over the model scrolls the page', async ({ page }) => {
@@ -67,17 +63,15 @@ test.describe('Estate explorer', () => {
     });
     await page.goto(INVESTMENT_PATH);
     await startModel(page, 'failed');
-    await explorerIn(page).getByRole('button', { name: /^SP1/ }).first().click();
-    await page.getByRole('button', { name: 'Zajrzyj do środka' }).click();
+    await explorerIn(page).getByRole('button', { name: /^SP1/ }).click();
+    await page.getByRole('link', { name: 'Wejdź do środka' }).click();
     await expect(page.getByRole('group', { name: 'Parter domu SP1, rzut' })).toBeVisible();
   });
 });
 
 test.describe('House walk', () => {
-  test('price list leads to a page where the floor plan steers the walk', async ({ page }) => {
-    await page.goto(INVESTMENT_PATH);
-    await page.getByRole('link', { name: 'Zobacz SP2' }).click();
-    await expect(page.getByRole('heading', { name: 'Dom SP2', exact: true })).toBeVisible();
+  test('floor plan steers the walk', async ({ page }) => {
+    await page.goto(`${INVESTMENT_PATH}sp2/`);
 
     const walk = page.getByRole('region', { name: 'Spacer po domu SP2' });
     const roomTitle = walk.locator('[data-room-title]');
@@ -89,11 +83,22 @@ test.describe('House walk', () => {
     await expect(roomTitle).toHaveText('Pokój 3');
   });
 
+  test('labels on the model lead into rooms and the arrows between them', async ({ page }) => {
+    test.setTimeout(MODEL_LOAD_TIMEOUT_MS * 2);
+    await page.goto(`${INVESTMENT_PATH}sp1/`);
+    await startModel(page, 'ready');
+    await page.getByRole('button', { name: 'Piętro', exact: true }).click();
+    await page.locator('.estate-room-label', { hasText: 'Pokój 1' }).click();
+    await expect(page.locator('[data-room-title]')).toHaveText('Pokój 1');
+    await page.getByRole('button', { name: 'Następne pomieszczenie' }).click();
+    await expect(page.locator('[data-room-title]')).toHaveText('Pokój 2');
+  });
+
   test('picking a neighbouring house on the model opens its page', async ({ page }) => {
     test.setTimeout(MODEL_LOAD_TIMEOUT_MS * 2);
     await page.goto(`${INVESTMENT_PATH}sp3/`);
     await startModel(page, 'ready');
-    await page.getByRole('button', { name: 'Parter', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Z góry' }).click();
     await page.getByRole('button', { name: 'Od ulicy' }).click();
     await page.getByRole('button', { name: 'Dom SP4', exact: true }).click();
     await expect(page).toHaveURL(/\/sp4\/$/);

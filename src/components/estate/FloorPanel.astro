@@ -1,5 +1,5 @@
 ---
-import { FLOOR_LABELS, floorPlanSvg, formatRoomArea, roomsOf } from '../../lib/estate/floor-plan';
+import { floorPlanSvg } from '../../lib/estate/floor-plan';
 import type { Floor, House } from '../../lib/estate/houses';
 
 interface Props {
@@ -11,26 +11,4 @@ interface Props {
 const { house, floor, hidden } = Astro.props;
 ---
 
-<div class="flex flex-col gap-3" data-floor-panel={floor} hidden={hidden}>
-  <div>
-    <h3 class="font-heading text-xl font-semibold tracking-tight">{FLOOR_LABELS[floor]}</h3>
-    <p class="text-sm text-text-muted">Dotknij pokoju, żeby wejść do środka.</p>
-  </div>
-  <div class="bg-surface p-3" set:html={floorPlanSvg(house, floor)} />
-  <ul>
-    {roomsOf(house, floor).map(({ id, name, areaM2 }) => (
-      <li>
-        <button
-          type="button"
-          class="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-4 border-b border-border text-left tabular-nums transition-colors hover:text-accent aria-pressed:font-semibold aria-pressed:text-accent"
-          data-room={id}
-          data-room-name={name}
-          aria-pressed="false"
-        >
-          <span>{name}</span>
-          <span>{formatRoomArea(areaM2)}</span>
-        </button>
-      </li>
-    ))}
-  </ul>
-</div>
+<div data-floor-panel={floor} hidden={hidden} set:html={floorPlanSvg(house, floor)} />

@@ -5,17 +5,15 @@ import FloorPanel from '../../../components/estate/FloorPanel.astro';
 import HouseFacts from '../../../components/estate/HouseFacts.astro';
 import Icon from '../../../components/Icon.astro';
 import { brand } from '../../../config/brand';
+import PriceHistory from '../../../components/PriceHistory.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getInvestments } from '../../../lib/content';
 import { FLOOR_LABELS } from '../../../lib/estate/floor-plan';
 import { findHouse, hasEstateModel, housePageHref } from '../../../lib/estate/houses';
+import { walkPosters } from '../../../lib/estate/walk-posters';
 import { formatAreaM2, formatPln } from '../../../lib/format';
 import { unitInquiryHref } from '../../../lib/unit-inquiry';
 import { UNIT_STATUS_BADGES } from '../../../lib/unit-status';
-import cornerLandscape from '../../../assets/estate/walk-corner-landscape.webp';
-import cornerPortrait from '../../../assets/estate/walk-corner-portrait.webp';
-import middleLandscape from '../../../assets/estate/walk-middle-landscape.webp';
-import middlePortrait from '../../../assets/estate/walk-middle-portrait.webp';
 
 export async function getStaticPaths() {
   const investments = await getInvestments();
@@ -31,11 +29,8 @@ const { investment, unit } = Astro.props;
 const { unitNumber } = unit;
 const house = findHouse(unitNumber)!;
 const status = UNIT_STATUS_BADGES[unit.status];
+const isForSale = unit.status !== 'sold';
 const estateHref = `/inwestycje/${investment.slug}/`;
-const posters = {
-  corner: { landscape: cornerLandscape, portrait: cornerPortrait },
-  middle: { landscape: middleLandscape, portrait: middlePortrait },
-};
 const price = formatPln(unit.currentPrice.totalPrice);
 ---
 
@@ -68,7 +63,7 @@ const price = formatPln(unit.currentPrice.totalPrice);
       </ul>
     </nav>
 
-    <header class="mt-3 mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <header class="mt-3 mb-4 flex items-end justify-between gap-x-8 sm:mb-5">
       <div>
         <h1 class="font-heading text-h2 font-semibold tracking-tight">Dom {unitNumber}</h1>
         <p class="mt-1 text-text-muted">
@@ -76,15 +71,15 @@ const price = formatPln(unit.currentPrice.totalPrice);
           <span class:list={['font-semibold', status.class]}>{status.label.toLowerCase()}</span>
         </p>
       </div>
-      <div class="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:w-auto">
-        <p class="font-heading text-2xl font-semibold tracking-tight tabular-nums">
+      <div class="flex items-center gap-x-6">
+        <p class="text-right font-heading text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
           {price}
           <span class="block font-body text-base font-normal tracking-normal text-text-muted">
             {formatPln(unit.currentPrice.pricePerM2)}/m²
           </span>
         </p>
-        {unit.status !== 'sold' && (
-          <a href={unitInquiryHref(unitNumber)} class="btn-accent" data-astro-prefetch="hover">
+        {isForSale && (
+          <a href={unitInquiryHref(unitNumber)} class="btn-accent hidden lg:inline-flex" data-astro-prefetch="hover">
             Zapytaj o {unitNumber}
           </a>
         )}
@@ -99,71 +94,50 @@ const price = formatPln(unit.currentPrice.totalPrice);
     >
       <EstateStage
         poster={{
-          ...posters[house.kind],
+          ...walkPosters[house.kind],
           alt: `Salon z kuchnią w domu ${unitNumber}, przykładowa aranżacja`,
           mirrored: house.mirrored,
         }}
+        hasInterior
       />
-      <div class="bg-surface p-4 lg:p-5">
-        <div class="mb-4 grid grid-cols-2 bg-background" role="group" aria-label="Kondygnacja" data-view-switch>
+      <div class="bg-surface px-4 py-3 lg:p-5">
+        <div class="grid grid-cols-2 bg-background" role="group" aria-label="Kondygnacja">
           <button type="button" class="estate-tool" data-view="ground">{FLOOR_LABELS.ground}</button>
           <button type="button" class="estate-tool" data-view="upper">{FLOOR_LABELS.upper}</button>
         </div>
+        <p class="mt-3 mb-1 text-center text-sm text-text-muted">Wybierz pokój, żeby wejść do środka</p>
         <FloorPanel house={house} floor="ground" hidden={false} />
         <FloorPanel house={house} floor="upper" hidden />
       </div>
     </section>
 
-    <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    <div class="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-2 lg:gap-16">
       <section>
         <h2 class="mb-4 font-heading text-h3 font-semibold tracking-tight">Dom {unitNumber} w liczbach</h2>
         <HouseFacts unit={unit} house={house} />
         <p class="mt-4 text-sm leading-relaxed text-text-muted">
           Dom sprzedajemy w stanie deweloperskim. Meble i wykończenie wnętrz pokazują przykładową aranżację.
         </p>
-        {unit.floorPlanUrl && (
-          <a
-            href={unit.floorPlanUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold transition-colors hover:text-accent"
-          >
-            Rzuty z wymiarami (PDF)
-            <Icon name="external" class="size-3.5" />
-          </a>
-        )}
+        <div class="mt-5 grid gap-3 sm:grid-flow-col sm:justify-start">
+          {isForSale && (
+            <a href={unitInquiryHref(unitNumber)} class="btn-accent lg:hidden" data-astro-prefetch="hover">
+              Zapytaj o {unitNumber}
+            </a>
+          )}
+          {unit.floorPlanUrl && (
+            <a href={unit.floorPlanUrl} target="_blank" rel="noopener noreferrer" class="btn-primary gap-2">
+              Rzuty z wymiarami (PDF)
+              <Icon name="external" class="size-4" />
+            </a>
+          )}
+        </div>
       </section>
 
       <section>
-        <h2 class="mb-4 font-heading text-h3 font-semibold tracking-tight">Porównaj domy</h2>
-        <table class="w-full text-left tabular-nums">
-          <thead class="text-sm text-text-muted">
-            <tr class="border-b border-border *:py-2 *:font-normal">
-              <th scope="col">Dom</th>
-              <th scope="col" class="hidden sm:table-cell">Powierzchnia</th>
-              <th scope="col">Działka</th>
-              <th scope="col" class="text-right">Cena</th>
-            </tr>
-          </thead>
-          <tbody>
-            {investment.units.map((other) => (
-              <tr class:list={['border-b border-border', other === unit && 'bg-surface']}>
-                <th scope="row" class="font-semibold">
-                  <a
-                    href={housePageHref(investment.slug, other.unitNumber)}
-                    class="inline-flex min-h-[48px] items-center gap-3 px-1 transition-colors hover:text-accent"
-                  >
-                    {other.unitNumber}
-                    <span class="text-sm font-normal text-text-muted">{other.description.toLowerCase()}</span>
-                  </a>
-                </th>
-                <td class="hidden sm:table-cell">{formatAreaM2(other.usableAreaM2)} m²</td>
-                <td>{other.plotAreaM2} m²</td>
-                <td class="pr-1 text-right font-semibold">{formatPln(other.currentPrice.totalPrice)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <h2 class="mb-4 font-heading text-h3 font-semibold tracking-tight">Historia ceny</h2>
+        <div class="border-y border-border py-3.5">
+          <PriceHistory unit={unit} />
+        </div>
       </section>
     </div>
   </div>

@@ -9,9 +9,11 @@ interface Props {
   slides: GallerySlide[];
   /** Set when the gallery is the first thing on the page. */
   eager?: boolean;
+  /** Phones show the whole landscape picture instead of a taller crop. */
+  uncropped?: boolean;
 }
 
-const { name, slides, eager = true } = Astro.props;
+const { name, slides, eager = true, uncropped = false } = Astro.props;
 const thumbnails = slides.map(({ thumbnail }) => thumbnail);
 ---
 
@@ -36,7 +38,7 @@ const thumbnails = slides.map(({ thumbnail }) => thumbnail);
                     alt={alt}
                     width={1600}
                     height={1000}
-                    class="aspect-[16/10] min-h-[min(58vh,560px)] w-full object-cover"
+                    class:list={['aspect-[16/10] w-full object-cover', !uncropped && 'min-h-[min(58vh,560px)]']}
                     loading={eager && index === 0 ? 'eager' : 'lazy'}
                     fetchpriority={eager && index === 0 ? 'high' : undefined}
                     decoding="async"

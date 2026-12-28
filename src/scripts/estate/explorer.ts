@@ -12,7 +12,7 @@ export function initEstateExplorer(signal: AbortSignal) {
   const houseButtons = [...explorer.querySelectorAll<HTMLElement>('[data-show-house]')];
 
   const showHouse = (house: House | undefined) => {
-    stage.select({ house, view: 'street', roomId: undefined });
+    stage.select({ house });
     rememberHouseInAddress(house);
     explorer.querySelector('[data-estate-panel]')!.scrollTop = 0;
     const startsAboveViewport = explorer.getBoundingClientRect().top < 0;

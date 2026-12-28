@@ -9,7 +9,6 @@ export function initHouseWalk(signal: AbortSignal) {
 
   initEstateStage(walk, signal, {
     initial: { house: findHouse(walk.dataset.houseWalk!), view: 'ground', roomId: LIVING_ROOM_ID },
-    keepsFloorPlan: true,
     onHouse: ({ unitNumber }) =>
       document.querySelector<HTMLAnchorElement>(`[data-house-link="${unitNumber}"]`)?.click(),
   });

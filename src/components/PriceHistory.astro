@@ -1,0 +1,22 @@
+---
+import type { Unit } from '../lib/content';
+import { formatPln, formatPriceDate } from '../lib/format';
+
+interface Props {
+  unit: Unit;
+}
+
+const { priceHistory } = Astro.props.unit;
+---
+
+<ul class="space-y-2">
+  {priceHistory.map(({ validFrom, totalPrice, pricePerM2 }) => (
+    <li class="flex items-baseline justify-between gap-x-6 text-sm">
+      <span class="shrink-0 text-text-muted">{formatPriceDate(validFrom)}</span>
+      <span class="text-right tabular-nums">
+        <span class="text-text">{formatPln(totalPrice)}</span>
+        <span class="ml-2 text-text-muted">{formatPln(pricePerM2)}/m²</span>
+      </span>
+    </li>
+  ))}
+</ul>

@@ -12,8 +12,6 @@ export interface Selection {
 interface StageOptions {
   initial: Selection;
   unitNotes?: Record<string, string>;
-  /** Leaves the last floor plan on screen while the house is shown from outside. */
-  keepsFloorPlan?: boolean;
   onHouse: (house: House) => void;
   onChange?: (selection: Selection) => void;
 }
@@ -28,35 +26,35 @@ export function initEstateStage(root: HTMLElement, signal: AbortSignal, options:
   const findAll = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
   const canvasHost = find('[data-estate-canvas]');
   let selection = options.initial;
-  let floorPlan = options.keepsFloorPlan ? floorOf(selection) : undefined;
+  let floorPlan = floorOf(selection);
   let modelState: ModelState = 'idle';
   let hasLookedAround = false;
   let viewer: EstateViewer | undefined;
 
-  const visibleRooms = () => findAll('[data-room-name]').filter((element) => !element.closest('[hidden]'));
+  const viewSwitch = find('[data-estate-toolbar] [data-view-switch]');
+  const roomBar = root.querySelector<HTMLElement>('[data-room-bar]');
+  const visibleRooms = () => findAll('[data-room]').filter((element) => !element.closest('[hidden]'));
 
   const render = () => {
-    const { house, view, roomId } = selection;
-    const floor = floorOf(selection);
-    floorPlan = floor ?? (options.keepsFloorPlan ? floorPlan : undefined);
+    const { view, roomId } = selection;
+    floorPlan = floorOf(selection) ?? floorPlan;
     options.onChange?.(selection);
 
     for (const element of findAll('[data-floor-panel]')) element.hidden = element.dataset.floorPanel !== floorPlan;
-    for (const element of findAll('[data-enter-house]')) element.hidden = Boolean(floor);
-    for (const element of findAll('[data-needs-house]')) element.hidden = !house;
-    for (const element of findAll('[data-view-switch] [data-view]')) {
-      element.setAttribute('aria-pressed', String(element.dataset.view === view));
+    for (const element of findAll('[data-view]')) {
+      const isShown = element.dataset.view === view || element.dataset.view === floorPlan;
+      element.setAttribute('aria-pressed', String(isShown));
     }
+    viewSwitch.querySelector('[data-view-from-above]')?.setAttribute('aria-pressed', String(isFloor(view)));
     for (const element of findAll('[data-room]')) {
       element.setAttribute('aria-pressed', String(element.dataset.room === roomId));
     }
 
-    find('[data-estate-toolbar] [data-view-switch]').hidden = Boolean(roomId);
-    find('[data-room-bar]').hidden = !roomId;
-    if (roomId && floor) {
+    viewSwitch.hidden = Boolean(roomId);
+    if (roomBar) roomBar.hidden = !roomId;
+    if (roomId) {
       const room = visibleRooms().find(({ dataset }) => dataset.room === roomId);
       find('[data-room-title]').textContent = room?.dataset.roomName ?? '';
-      find('[data-floor-name]').textContent = find(`[data-view-switch] [data-view="${floor}"]`).textContent.trim();
     }
 
     root.dataset.state = modelState;
@@ -109,7 +107,7 @@ export function initEstateStage(root: HTMLElement, signal: AbortSignal, options:
     else if (room) enterRoom(room);
     else if (step) stepRoom(Number(step));
     else if (zoom) viewer?.zoom(Number(zoom));
-    else if ('leaveRoom' in control.dataset) select({ roomId: undefined });
+    else if ('viewFromAbove' in control.dataset) select({ view: floorPlan, roomId: undefined });
     else if ('startModel' in control.dataset) startModel();
   });
   root.addEventListener('keydown', (event) => {

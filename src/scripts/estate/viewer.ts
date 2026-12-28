@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { formatRoomArea, roomsOf } from '../../lib/estate/floor-plan';
+import { roomsOf } from '../../lib/estate/floor-plan';
 import { HOUSES, type Floor, type House, type HouseKind, type Side } from '../../lib/estate/houses';
 import { fixedMaterials, surfaces, type Surface, type SurfaceOption } from '../../lib/estate/materials';
 import { modelUrls, textureUrl } from './assets';
@@ -180,6 +180,7 @@ export class EstateViewer {
       { capture: true, signal: this.#listeners.signal },
     );
     const controls = new OrbitControls(this.#camera, canvas);
+    canvas.style.touchAction = 'pan-y';
     controls.enableDamping = true;
     controls.addEventListener('change', () => this.#requestDraw());
     controls.addEventListener('start', () => {
@@ -284,16 +285,9 @@ export class EstateViewer {
   }
 
   #frameEstate(side: Side) {
-    const aspect = this.#camera.aspect;
     const towardsViewer = side === 'street' ? 1 : -1;
-    if (aspect < 1) {
-      const target = new THREE.Vector3(16, 0, 6);
-      const distance = 43.7 / Math.max(aspect, 0.75);
-      const offset = new THREE.Vector3(-0.75, 0.62, 0.62 * towardsViewer).setLength(distance);
-      return this.#moveCamera(offset.add(target), target, 40);
-    }
     const target = new THREE.Vector3(20, 1, 6);
-    const offset = new THREE.Vector3(-0.42, 0.42, towardsViewer).setLength(69 / Math.min(aspect, 1.9));
+    const offset = new THREE.Vector3(-0.42, 0.42, towardsViewer).setLength(69 / Math.min(this.#camera.aspect, 1.9));
     this.#moveCamera(offset.add(target), target, 40);
   }
 
@@ -307,9 +301,9 @@ export class EstateViewer {
 
   #frameFloor(house: House, floor: Floor) {
     const fieldOfView = 34;
-    const target = this.#pointInHouse(house, [3.65, FLOOR_HEIGHT[floor] + 0.5, 5.7]);
+    const target = this.#pointInHouse(house, [3.65, FLOOR_HEIGHT[floor] + 0.5, 6.2]);
     const halfHeight = Math.tan(THREE.MathUtils.degToRad(fieldOfView / 2));
-    const distance = Math.max(6.4 / halfHeight, 4.9 / (halfHeight * this.#camera.aspect)) + 2;
+    const distance = Math.max(7 / halfHeight, 4.9 / (halfHeight * this.#camera.aspect)) + 2;
     const offset = new THREE.Vector3(0, 1, 0.42).setLength(distance);
     this.#moveCamera(offset.add(target), target, fieldOfView);
   }
@@ -385,12 +379,12 @@ export class EstateViewer {
   }
 
   #showRoomLabels(house: House, floor: Floor) {
-    for (const { id, name, areaM2, labelX, labelY } of roomsOf(house, floor)) {
+    for (const { id, name, labelX, labelY } of roomsOf(house, floor)) {
       const point: Point = [labelX / 100, FLOOR_HEIGHT[floor] + 0.9, labelY / 100];
       const label = this.#addTag('estate-room-label', this.#pointInHouse(house, point), () =>
         this.#callbacks.onRoom(id),
       );
-      label.append(textElement('b', name), textElement('span', formatRoomArea(areaM2, 1)));
+      label.append(name);
     }
   }
 
@@ -562,7 +556,7 @@ function unpackGeometry(source: THREE.BufferGeometry) {
   return result;
 }
 
-function textElement(tag: 'b' | 'small' | 'span', text: string) {
+function textElement(tag: 'small', text: string) {
   const element = document.createElement(tag);
   element.textContent = text;
   return element;

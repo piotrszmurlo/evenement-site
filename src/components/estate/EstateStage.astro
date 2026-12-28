@@ -7,9 +7,12 @@ import '../../styles/estate.css';
 interface Props {
   /** Shown until the model loads; captured from the model itself. */
   poster: { landscape: ImageMetadata; portrait: ImageMetadata; alt: string; mirrored?: boolean };
+  /** Adds the view from above and walking between rooms. */
+  hasInterior?: boolean;
 }
 
 const { landscape, portrait, alt, mirrored = false } = Astro.props.poster;
+const { hasInterior = false } = Astro.props;
 const [landscapeImage, portraitImage] = await Promise.all([
   getImage({ src: landscape, width: landscape.width }),
   getImage({ src: portrait, width: portrait.width }),
@@ -17,8 +20,6 @@ const [landscapeImage, portraitImage] = await Promise.all([
 const views = [
   { view: 'street', label: 'Od ulicy' },
   { view: 'garden', label: 'Od ogrodu' },
-  { view: 'ground', label: 'Parter', needsHouse: true },
-  { view: 'upper', label: 'Piętro', needsHouse: true },
 ];
 ---
 
@@ -39,7 +40,7 @@ const views = [
 
   <p class="estate-notice" role="status" data-estate-notice>
     <span data-notice-for="loading">Wczytuję model 3D…</span>
-    <span data-notice-for="failed">Model 3D nie działa w tej przeglądarce. Ceny i rzuty domów są w opisie.</span>
+    <span data-notice-for="failed">Model 3D nie działa w tej przeglądarce. Ceny i rzuty domów są na stronie.</span>
     <span data-notice-for="room">Przeciągnij, żeby się rozejrzeć</span>
   </p>
 
@@ -47,16 +48,15 @@ const views = [
 
   <div class="estate-toolbar" data-estate-toolbar>
     <div class="flex" role="group" aria-label="Widok" data-view-switch>
-      {views.map(({ view, label, needsHouse }) => (
-        <button type="button" class="estate-tool" data-view={view} data-needs-house={needsHouse} hidden={needsHouse}>
-          {label}
-        </button>
+      {hasInterior && <button type="button" class="estate-tool" data-view-from-above>Z góry</button>}
+      {views.map(({ view, label }) => (
+        <button type="button" class="estate-tool" data-view={view}>{label}</button>
       ))}
     </div>
-    <div class="flex items-center" data-room-bar hidden>
-      <button type="button" class="estate-tool gap-1 bg-primary text-primary-fg" data-leave-room>
+    {hasInterior && <div class="flex items-center" data-room-bar hidden>
+      <button type="button" class="estate-tool gap-1 bg-primary text-primary-fg" data-view-from-above>
         <Icon name="chevron-left" class="size-4" />
-        <span data-floor-name></span>
+        Z góry
       </button>
       <span class="estate-room-name" data-room-title aria-live="polite"></span>
       <button type="button" class="estate-tool" data-step-room="-1" aria-label="Poprzednie pomieszczenie">
@@ -65,7 +65,7 @@ const views = [
       <button type="button" class="estate-tool" data-step-room="1" aria-label="Następne pomieszczenie">
         <Icon name="chevron-right" class="size-5" />
       </button>
-    </div>
+    </div>}
   </div>
 
   <div class="estate-zoom" data-estate-zoom>

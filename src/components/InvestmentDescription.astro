@@ -11,7 +11,7 @@ const descriptionHtml = renderRichText(Astro.props.investment.description);
 
 {descriptionHtml && (
   <div
-    class="prose max-w-3xl text-base leading-relaxed text-text-muted prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-text prose-a:text-accent prose-strong:text-text"
+    class="prose max-w-3xl text-base leading-relaxed text-text-muted prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-text prose-a:text-accent prose-strong:text-text prose-li:my-1.5 [&_li_p]:my-0"
     set:html={descriptionHtml}
   />
 )}

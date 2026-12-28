@@ -25,10 +25,10 @@ export function garageAreaM2(house: House): number {
   return roomsOf(house, 'ground').find(({ id }) => id === GARAGE_ID)!.areaM2;
 }
 
-export function formatRoomArea(areaM2: number, fractionDigits = 2): string {
+export function formatRoomArea(areaM2: number): string {
   const area = areaM2.toLocaleString('pl-PL', {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
   return `${area} m²`;
 }
@@ -46,12 +46,12 @@ export function floorPlanSvg(house: House, floor: Floor): string {
 
   const rooms = plan.rooms.map(
     ({ id, name, areaM2, outline }) =>
-      `<path class="plan-room" data-room="${id}" role="button" tabindex="0" aria-label="${name}, ${formatRoomArea(areaM2, 1)}" aria-pressed="false" d="${outline}"/>`,
+      `<path class="plan-room" data-room="${id}" data-room-name="${name}" role="button" tabindex="0" aria-label="${name}, ${formatRoomArea(areaM2)}" aria-pressed="false" d="${outline}"/>`,
   );
   const labels = plan.rooms.map(({ id, name, areaM2, labelX, labelY }) => {
-    const size = SMALL_ROOMS.has(id) ? 20 : 26;
+    const size = SMALL_ROOMS.has(id) ? 23 : 30;
     const x = house.mirrored ? width - labelX : labelX;
-    return `<g transform="translate(${x} ${labelY})" font-size="${size}"><text>${name}</text><text class="plan-area" y="${size * 1.15}">${formatRoomArea(areaM2, 1)}</text></g>`;
+    return `<g transform="translate(${x} ${labelY})" font-size="${size}"><text>${name}</text><text class="plan-area" y="${size * 1.15}">${formatRoomArea(areaM2)}</text></g>`;
   });
 
   return `<svg class="plan" viewBox="${viewBox}" role="group" aria-label="${FLOOR_LABELS[floor]} domu ${house.unitNumber}, rzut">

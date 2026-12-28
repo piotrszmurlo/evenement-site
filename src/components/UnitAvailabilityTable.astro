@@ -1,17 +1,16 @@
 ---
 import Icon from './Icon.astro';
+import PriceHistory from './PriceHistory.astro';
 import type { Unit } from '../lib/content';
-import { formatAreaM2, formatPln, formatPriceDate, formatRooms } from '../lib/format';
+import { formatAreaM2, formatPln, formatRooms } from '../lib/format';
 import { unitInquiryHref } from '../lib/unit-inquiry';
 import { UNIT_STATUS_BADGES } from '../lib/unit-status';
 
 interface Props {
   units: Unit[];
-  /** Set when houses have their own pages, which also hold the floor plans. */
-  pageHref?: (unitNumber: string) => string;
 }
 
-const { units, pageHref } = Astro.props;
+const { units } = Astro.props;
 ---
 
 <div class="border-t border-border pt-12">
@@ -51,16 +50,7 @@ const { units, pageHref } = Astro.props;
 
         <div class="mt-4 flex items-start justify-between gap-4">
           <div class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
-            {pageHref && (
-              <a
-                href={pageHref(unit.unitNumber)}
-                class="inline-flex min-h-[44px] items-center text-sm font-semibold text-text transition-colors hover:text-accent"
-              >
-                Zobacz {unit.unitNumber}
-              </a>
-            )}
-
-            {!pageHref && unit.floorPlanUrl && (
+            {unit.floorPlanUrl && (
               <a
                 href={unit.floorPlanUrl}
                 target="_blank"
@@ -91,17 +81,7 @@ const { units, pageHref } = Astro.props;
             </summary>
 
             <div class="absolute right-0 top-full z-20 mt-1.5 w-max min-w-[15rem] max-w-[min(22rem,calc(100vw-2rem))] border border-border/80 bg-background/95 px-3.5 py-3 backdrop-blur-sm">
-              <ul class="space-y-2">
-                {unit.priceHistory.map((entry) => (
-                  <li class="flex items-baseline justify-between gap-x-6 text-sm">
-                    <span class="shrink-0 text-text-muted">{formatPriceDate(entry.validFrom)}</span>
-                    <span class="text-right tabular-nums">
-                      <span class="text-text">{formatPln(entry.totalPrice)}</span>
-                      <span class="ml-2 text-text-muted">{formatPln(entry.pricePerM2)}/m²</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <PriceHistory unit={unit} />
             </div>
           </details>
         </div>

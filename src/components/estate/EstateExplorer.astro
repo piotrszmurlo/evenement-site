@@ -39,7 +39,7 @@ const { units } = investment;
       </div>
 
       <div>
-        <h2 class="mb-2 font-heading text-base font-semibold">Wybierz dom na makiecie albo z listy</h2>
+        <h2 class="mb-2 font-heading text-base font-semibold">Wybierz dom</h2>
         <ul class="border-b border-border">
           {units.map((unit) => (
             <li>
@@ -55,7 +55,7 @@ const { units } = investment;
                 <span>
                   <span class="block first-letter:uppercase">{unit.description}</span>
                   <span class="block text-sm text-text-muted">
-                    działka {unit.plotAreaM2.toLocaleString('pl-PL')} m²
+                    {Math.round(unit.usableAreaM2)} m² · działka {unit.plotAreaM2.toLocaleString('pl-PL')} m²
                   </span>
                 </span>
                 <span class="text-right tabular-nums">

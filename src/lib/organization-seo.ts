@@ -2,15 +2,6 @@ import { brand } from '../config/brand';
 import type { DeveloperContact } from './content';
 import { phoneHref } from './format';
 
-const OFFICE_ADDRESS = {
-  '@type': 'PostalAddress',
-  streetAddress: 'ul. Krokusowa 12',
-  addressLocality: 'Krupniki',
-  addressRegion: 'podlaskie',
-  postalCode: '16-070',
-  addressCountry: 'PL',
-};
-
 const KRUPNIKI_VILLAGE_CENTER = {
   '@type': 'GeoCoordinates',
   latitude: 53.1307903,
@@ -44,7 +35,14 @@ export function buildOrganizationJsonLd(
       email: developer.email,
       image: new URL(brand.ogImage.path, siteUrl).href,
       logo: new URL(brand.logoPath, siteUrl).href,
-      address: OFFICE_ADDRESS,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: developer.registeredAddress.street,
+        addressLocality: developer.registeredAddress.city,
+        addressRegion: 'podlaskie',
+        postalCode: developer.registeredAddress.postalCode,
+        addressCountry: 'PL',
+      },
       geo: KRUPNIKI_VILLAGE_CENTER,
       areaServed: [
         { '@type': 'Place', name: 'Krupniki' },

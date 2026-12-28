@@ -50,6 +50,7 @@ export interface DeveloperContact {
   regon?: string;
   registeredAddress: {
     street: string;
+    postalCode: string;
     city: string;
   };
 }
@@ -197,7 +198,8 @@ function toDeveloperContact(developer: CmsDeveloper): DeveloperContact {
     regon: optionalText(developer.regon),
     registeredAddress: {
       street: `${street} ${building}`,
-      city: `${postalCode} ${city}`,
+      postalCode,
+      city,
     },
   };
 }

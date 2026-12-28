@@ -2,15 +2,18 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CTA from '../../../components/CTA.astro';
 import Icon from '../../../components/Icon.astro';
+import EstateInvestment from '../../../components/estate/EstateInvestment.astro';
+import InvestmentDescription from '../../../components/InvestmentDescription.astro';
 import InvestmentGallery from '../../../components/InvestmentGallery.astro';
+import InvestmentLocation from '../../../components/InvestmentLocation.astro';
 import UnitAvailabilityTable from '../../../components/UnitAvailabilityTable.astro';
-import { renderRichText } from '../../../lib/basehub-rich-text';
 import { cmsImage, SOCIAL_IMAGE_FORMAT } from '../../../lib/cms-image';
 import { getInvestments } from '../../../lib/content';
+import { hasEstateModel } from '../../../lib/estate/houses';
+import { cmsGallery } from '../../../lib/gallery';
 import {
   buildInvestmentJsonLd,
   investmentImageAlt,
-  investmentLocationIntro,
   investmentSeoDescription,
   investmentSeoTitle,
 } from '../../../lib/investment-seo';
@@ -24,8 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { investment } = Astro.props;
-const { coverImage, mapEmbedUrl, mapLink, prospectusUrl, units } = investment;
-const descriptionHtml = renderRichText(investment.description);
+const { coverImage, mapLink, prospectusUrl, units } = investment;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = coverImage
   ? { path: cmsImage(coverImage, 1200, SOCIAL_IMAGE_FORMAT), alt: investmentImageAlt(investment) }
@@ -38,110 +40,77 @@ const shareImage = coverImage
   image={shareImage}
   jsonLdNodes={buildInvestmentJsonLd(investment, pageUrl, new URL('/', Astro.site))}
 >
-  <section class="bg-background pb-section pt-8 sm:pt-10">
-    <div class="mx-auto max-w-site px-4 sm:px-6">
-      <nav aria-label="Okruszki" class="mb-8">
-        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
-          <li><a href="/" class="transition-colors hover:text-primary">Strona główna</a></li>
-          <li aria-hidden="true" class="text-border">/</li>
-          <li><a href="/inwestycje/" class="transition-colors hover:text-primary">Inwestycje</a></li>
-          <li aria-hidden="true" class="text-border">/</li>
-          <li class="font-medium text-text" aria-current="page">{investment.name}</li>
-        </ol>
-      </nav>
+  {hasEstateModel(investment) ? (
+    <EstateInvestment investment={investment} />
+  ) : (
+    <section class="bg-background pb-section pt-8 sm:pt-10">
+      <div class="mx-auto max-w-site px-4 sm:px-6">
+        <nav aria-label="Okruszki" class="mb-8">
+          <ol class="flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
+            <li><a href="/" class="transition-colors hover:text-primary">Strona główna</a></li>
+            <li aria-hidden="true" class="text-border">/</li>
+            <li><a href="/inwestycje/" class="transition-colors hover:text-primary">Inwestycje</a></li>
+            <li aria-hidden="true" class="text-border">/</li>
+            <li class="font-medium text-text" aria-current="page">{investment.name}</li>
+          </ol>
+        </nav>
 
-      <header class="mb-10 max-w-3xl">
-        <p class="topper text-accent">
-          {investment.salesStatus === 'active' ? 'W sprzedaży' : 'Zakończona'}
-        </p>
-        <h1 class="mt-3 font-heading text-h1 font-semibold tracking-tight text-text">
-          {investment.name}
-        </h1>
-        <p class="mt-4 text-base text-text-muted">
-          {mapLink ? (
-            <a
-              href={mapLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="transition-colors hover:text-primary"
-            >
-              {investment.locationAddress}
-            </a>
-          ) : (
-            investment.locationAddress
-          )}
-        </p>
-        <p class="mt-4 text-base leading-relaxed text-text-muted">
-          {investment.summary}
-        </p>
-      </header>
-
-      <div class="space-y-16 sm:space-y-20">
-        <InvestmentGallery investment={investment} />
-
-        {descriptionHtml && (
-          <div
-            class="prose max-w-3xl text-base leading-relaxed text-text-muted prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-text prose-a:text-accent prose-strong:text-text"
-            set:html={descriptionHtml}
-          />
-        )}
-
-        {(units.length > 0 || prospectusUrl) && (
-          <div>
-            {units.length > 0 && <UnitAvailabilityTable units={units} />}
-
-            {prospectusUrl && (
-              <div class:list={['flex justify-start', units.length > 0 && 'mt-10']}>
-                <a
-                  href={prospectusUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn-primary gap-2"
-                >
-                  Prospekt informacyjny
-                  <Icon name="external" class="size-4" stroke-width="2.5" />
-                </a>
-              </div>
-            )}
-          </div>
-        )}
-
-        {mapEmbedUrl && (
-          <div class="space-y-5">
-            <div class="max-w-2xl">
-              <h2 class="font-heading text-h2 font-semibold tracking-tight text-text">Lokalizacja</h2>
-              <p class="mt-3 text-base leading-relaxed text-text-muted">
-                {investmentLocationIntro(investment)}
-              </p>
-            </div>
-            <div class="overflow-hidden border border-border bg-background">
-              <iframe
-                title={`Mapa inwestycji ${investment.name}`}
-                src={mapEmbedUrl}
-                class="aspect-[16/10] w-full border-0"
-                loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-              ></iframe>
-            </div>
-            {mapLink && (
+        <header class="mb-10 max-w-3xl">
+          <p class="topper text-accent">
+            {investment.salesStatus === 'active' ? 'W sprzedaży' : 'Zakończona'}
+          </p>
+          <h1 class="mt-3 font-heading text-h1 font-semibold tracking-tight text-text">
+            {investment.name}
+          </h1>
+          <p class="mt-4 text-base text-text-muted">
+            {mapLink ? (
               <a
                 href={mapLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-text transition-colors hover:text-accent"
+                class="transition-colors hover:text-primary"
               >
-                Otwórz w Google Maps
-                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
+                {investment.locationAddress}
               </a>
+            ) : (
+              investment.locationAddress
             )}
-          </div>
-        )}
+          </p>
+          <p class="mt-4 text-base leading-relaxed text-text-muted">
+            {investment.summary}
+          </p>
+        </header>
+
+        <div class="space-y-16 sm:space-y-20">
+          <InvestmentGallery name={investment.name} slides={cmsGallery(investment)} />
+
+          <InvestmentDescription investment={investment} />
+
+          {(units.length > 0 || prospectusUrl) && (
+            <div>
+              {units.length > 0 && <UnitAvailabilityTable units={units} />}
+
+              {prospectusUrl && (
+                <div class:list={['flex justify-start', units.length > 0 && 'mt-10']}>
+                  <a
+                    href={prospectusUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-primary gap-2"
+                  >
+                    Prospekt informacyjny
+                    <Icon name="external" class="size-4" stroke-width="2.5" />
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
+          <InvestmentLocation investment={investment} />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <CTA />
 </BaseLayout>

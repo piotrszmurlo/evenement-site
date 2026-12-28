@@ -1,0 +1,314 @@
+.estate-explorer {
+  --site-header: 69px;
+  --section-nav: 56px;
+  scroll-margin-top: var(--site-header);
+}
+
+.estate-stage {
+  position: sticky;
+  top: var(--site-header);
+  z-index: 10;
+  height: 56dvh;
+}
+
+.estate-panel {
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+@media (width >= 64rem) {
+  .estate-explorer {
+    --site-header: 73px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    height: calc(100dvh - var(--site-header) - var(--section-nav));
+    min-height: 32.5rem;
+  }
+
+  .estate-stage {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+
+  .estate-panel {
+    overflow-y: auto;
+    border-left: 1px solid var(--color-border);
+    padding: 1.75rem;
+  }
+}
+
+.estate-stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.estate-stage canvas:active {
+  cursor: grabbing;
+}
+
+.estate-explorer[data-state='ready'] .estate-poster,
+.estate-explorer:not([data-state='ready']) :is(.estate-toolbar, .estate-zoom, canvas, .estate-labels),
+.estate-explorer:not([data-state='idle']) .estate-start,
+.estate-explorer[data-view='room'] .estate-zoom {
+  display: none;
+}
+
+.estate-start {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  translate: -50%;
+}
+
+.estate-notice {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.375rem 0.75rem;
+  background: rgb(255 255 255 / 0.94);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.estate-notice:not(:has([data-notice-for]:not([hidden]))) {
+  display: none;
+}
+
+.estate-toolbar {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  background: var(--color-background);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.estate-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.estate-tool[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+}
+
+.estate-room-name {
+  overflow: hidden;
+  min-width: 8.5rem;
+  padding-inline: 0.75rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estate-zoom {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .estate-toolbar {
+    bottom: 1.25rem;
+  }
+
+  .estate-tool {
+    padding-inline: 1rem;
+  }
+
+  .estate-zoom {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: grid;
+    background: var(--color-background);
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  .estate-zoom .estate-tool {
+    padding: 0;
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+}
+
+.estate-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.estate-labels button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.estate-pin {
+  min-width: 2.625rem;
+  min-height: 2rem;
+  padding: 0 0.4375rem;
+  background: var(--color-background);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.estate-pin::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.estate-pin small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.estate-pin:hover,
+.estate-pin[aria-pressed='true'] {
+  z-index: 1;
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+}
+
+.estate-room-label {
+  padding: 2px 5px;
+  background: rgb(255 255 255 / 0.94);
+  font-size: 0.71875rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.estate-room-label b {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.estate-room-label:hover {
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+}
+
+@media (width >= 64rem) {
+  .estate-pin {
+    min-width: 3rem;
+    padding-inline: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  .estate-room-label {
+    padding: 3px 8px;
+    font-size: 0.8125rem;
+  }
+}
+
+.plan {
+  display: block;
+  width: 100%;
+  max-height: 34rem;
+}
+
+.plan-room {
+  fill: var(--color-background);
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+
+.plan-room:hover,
+.plan-room:focus-visible {
+  fill: color-mix(in srgb, var(--color-accent) 14%, white);
+}
+
+.plan-room:focus-visible {
+  outline: none;
+  stroke: var(--color-accent);
+  stroke-width: 6;
+}
+
+.plan-room[aria-pressed='true'] {
+  fill: color-mix(in srgb, var(--color-accent) 36%, white);
+}
+
+.plan-walls,
+.plan-windows,
+.plan-line,
+.plan-furniture,
+.plan-labels {
+  pointer-events: none;
+}
+
+.plan-walls {
+  fill: var(--color-primary);
+}
+
+.plan-windows {
+  fill: #8fb4cc;
+}
+
+.plan-line {
+  fill: none;
+  stroke: #a8a29a;
+  stroke-width: 2;
+}
+
+.plan-furniture {
+  fill: rgb(255 255 255 / 0.65);
+  stroke: #c9c4bd;
+  stroke-width: 1.5;
+}
+
+.plan text {
+  fill: var(--color-text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.plan-labels g text {
+  paint-order: stroke;
+  stroke: var(--color-background);
+  stroke-linejoin: round;
+  stroke-width: 7;
+}
+
+.plan text.plan-area {
+  fill: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.plan text.plan-side {
+  fill: var(--color-text-muted);
+  font-size: 22px;
+  font-weight: 500;
+}

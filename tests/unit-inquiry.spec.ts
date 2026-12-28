@@ -22,7 +22,9 @@ test('full-size gallery image loads only after opening the viewer', async ({ pag
   await page.goto('/inwestycje/sloneczna-polana-iv/');
   const viewerImage = page.locator('[data-gallery-viewer-image]');
   await expect(viewerImage).not.toHaveAttribute('src');
-  await page.getByRole('button', { name: 'Powiększ zdjęcie 1' }).click();
+  const opener = page.getByRole('button', { name: 'Powiększ zdjęcie 1' });
+  const fullSizeSrc = await opener.getAttribute('data-full-size-src');
+  await opener.click();
   await expect(viewerImage).toBeVisible();
-  await expect(viewerImage).toHaveAttribute('src', /width=2400/);
+  await expect(viewerImage).toHaveAttribute('src', fullSizeSrc!);
 });

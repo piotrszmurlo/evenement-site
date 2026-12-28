@@ -1,7 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { Image } from 'astro:assets';
-import { cmsImage } from '../lib/cms-image';
 
 interface Props extends HTMLAttributes<'div'> {
   images: string[];
@@ -29,7 +28,7 @@ const { images, buttonLabel, buttonClass, class: className, ...attributes } = As
         aria-pressed={index === 0 ? 'true' : 'false'}
       >
         <Image
-          src={cmsImage(src, 480)}
+          src={src}
           alt=""
           width={240}
           height={180}

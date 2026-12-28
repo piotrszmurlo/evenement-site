@@ -2,42 +2,43 @@
 import GalleryThumbnails from './GalleryThumbnails.astro';
 import Icon from './Icon.astro';
 import ImagePlaceholder from './ImagePlaceholder.astro';
-import { cmsImage, cmsImageSrcset } from '../lib/cms-image';
-import type { Investment } from '../lib/content';
-import { investmentImageAlt } from '../lib/investment-seo';
+import type { GallerySlide } from '../lib/gallery';
 
 interface Props {
-  investment: Investment;
+  name: string;
+  slides: GallerySlide[];
+  /** Set when the gallery is the first thing on the page. */
+  eager?: boolean;
 }
 
-const { investment } = Astro.props;
-const images = investment.gallery;
+const { name, slides, eager = true } = Astro.props;
+const thumbnails = slides.map(({ thumbnail }) => thumbnail);
 ---
 
 <div>
-  {images.length > 0 ? (
+  {slides.length > 0 ? (
     <div data-gallery>
       <div class="relative overflow-hidden">
         <div class="overflow-hidden" data-carousel>
           <div class="flex touch-pan-y">
-            {images.map((src, index) => (
+            {slides.map(({ src, srcset, fullSize, alt }, index) => (
               <div class="min-w-0 flex-[0_0_100%] touch-pan-y">
                 <button
                   type="button"
                   class="block w-full touch-pan-y cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/70"
-                  data-full-size-src={cmsImage(src, 2400)}
+                  data-full-size-src={fullSize}
                   aria-label={`Powiększ zdjęcie ${index + 1}`}
                 >
                   <img
-                    src={cmsImage(src, 1920)}
-                    srcset={cmsImageSrcset(src, [768, 1280, 1920, 2560])}
+                    src={src}
+                    srcset={srcset}
                     sizes="(min-width: 80rem) 77rem, 100vw"
-                    alt={investmentImageAlt(investment, `zdjęcie ${index + 1}`)}
+                    alt={alt}
                     width={1600}
                     height={1000}
                     class="aspect-[16/10] min-h-[min(58vh,560px)] w-full object-cover"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchpriority={index === 0 ? 'high' : undefined}
+                    loading={eager && index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={eager && index === 0 ? 'high' : undefined}
                     decoding="async"
                   />
                 </button>
@@ -46,7 +47,7 @@ const images = investment.gallery;
           </div>
         </div>
 
-        {images.length > 1 && (
+        {slides.length > 1 && (
           <>
             <button
               type="button"
@@ -69,10 +70,10 @@ const images = investment.gallery;
         )}
       </div>
 
-      {images.length > 1 && (
+      {slides.length > 1 && (
         <div class="mt-4 flex items-end justify-between gap-4 sm:mt-5">
           <GalleryThumbnails
-            images={images}
+            images={thumbnails}
             class="flex-1"
             buttonLabel="Przejdź do zdjęcia"
             buttonClass="focus-visible:ring-accent"
@@ -84,7 +85,7 @@ const images = investment.gallery;
             data-carousel-counter
             aria-hidden="true"
           >
-            1 / {images.length}
+            1 / {slides.length}
           </p>
         </div>
       )}
@@ -93,11 +94,11 @@ const images = investment.gallery;
     <ImagePlaceholder class="aspect-[16/10] min-h-[min(58vh,560px)] w-full" />
   )}
 
-  {images.length > 0 && (
+  {slides.length > 0 && (
     <dialog
       class="fixed inset-0 z-[100] m-0 h-dvh max-h-none w-dvw max-w-none overflow-hidden bg-dark/90 p-0 text-primary-fg open:block backdrop:bg-dark/65"
       data-gallery-viewer
-      aria-label={`Galeria inwestycji ${investment.name}`}
+      aria-label={`Galeria inwestycji ${name}`}
     >
       <div class="fixed inset-0 grid h-dvh w-dvw min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
         <div class="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -116,7 +117,7 @@ const images = investment.gallery;
           class="relative flex min-h-0 min-w-0 touch-pan-y items-center justify-center overflow-hidden px-4 py-2 sm:px-20"
           data-viewer-stage
         >
-          {images.length > 1 && (
+          {slides.length > 1 && (
             <>
               <button
                 type="button"
@@ -148,7 +149,7 @@ const images = investment.gallery;
 
         <div class="px-4 py-4 sm:px-6">
           <GalleryThumbnails
-            images={images}
+            images={thumbnails}
             class="w-full"
             buttonLabel="Pokaż zdjęcie"
             buttonClass="focus-visible:ring-primary-fg/80"

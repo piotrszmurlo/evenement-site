@@ -1,0 +1,63 @@
+{
+  "surfaces": {
+    "roof": {
+      "label": "Dach",
+      "materials": ["Pokrycie_dachu"],
+      "selected": "standing-seam",
+      "options": {
+        "standing-seam": { "label": "Blacha na rąbek, antracyt", "color": "#3c3d3f", "roughness": 0.45, "metalness": 0.5, "seams": true },
+        "tile": { "label": "Płaska dachówka, antracyt", "color": "#53565b", "roughness": 0.6, "texture": "roof-tile", "tileSizeM": 1.3 },
+        "tile-red": { "label": "Płaska dachówka, ceglasta", "color": "#b06a4c", "roughness": 0.75, "texture": "roof-tile", "tileSizeM": 1.3 }
+      }
+    },
+    "upperWalls": {
+      "label": "Tynk pod dachem",
+      "materials": ["Tynk_brazowy"],
+      "selected": "light-brown",
+      "options": {
+        "light-brown": { "label": "Jasny brąz", "color": "#a68d79", "roughness": 0.95 },
+        "oak": { "label": "Deska dębowa", "color": "#ffffff", "roughness": 0.7, "texture": "oak-light", "tileSizeM": 1.5 },
+        "graphite": { "label": "Grafit", "color": "#5b5d60", "roughness": 0.95 }
+      }
+    },
+    "dormers": {
+      "label": "Wykusze",
+      "materials": ["Tynk_szary"],
+      "selected": "gray",
+      "options": {
+        "gray": { "label": "Szary", "color": "#a8a8a8", "roughness": 0.95 },
+        "white": { "label": "Biały", "color": "#f1f1f0", "roughness": 0.95 },
+        "sand": { "label": "Piaskowy", "color": "#cdbfa9", "roughness": 0.95 }
+      }
+    },
+    "floor": {
+      "label": "Podłoga w pokojach",
+      "materials": ["Parkiet"],
+      "modelTileSizeM": 2.4,
+      "selected": "oak-dark",
+      "options": {
+        "oak-dark": { "label": "Ciemny dąb", "color": "#ffffff", "roughness": 0.45, "texture": "oak-dark", "tileSizeM": 2.4 },
+        "oak-light": { "label": "Jasny dąb", "color": "#fff6e6", "roughness": 0.5, "texture": "oak-light", "tileSizeM": 1.8 }
+      }
+    },
+    "driveway": {
+      "label": "Droga dojazdowa",
+      "materials": ["Zwir"],
+      "modelTileSizeM": 2.5,
+      "selected": "gravel",
+      "options": {
+        "gravel": { "label": "Żwir (projekt budowlany)", "color": "#f9f3e6", "roughness": 1, "texture": "gravel", "tileSizeM": 2.5 },
+        "paving": { "label": "Kostka brukowa", "color": "#ffffff", "roughness": 0.85, "texture": "paving", "tileSizeM": 1.2 },
+        "asphalt": { "label": "Asfalt", "color": "#56585a", "roughness": 0.95 }
+      }
+    }
+  },
+  "fixed": {
+    "Dab": { "texture": "oak-light", "color": "#ffffff" },
+    "Gres": { "texture": "stoneware", "color": "#ffffff" },
+    "Plytki": { "texture": "wall-tile", "color": "#ffffff" },
+    "Cegla": { "texture": "clinker", "color": "#ffffff" },
+    "Trawa": { "texture": "grass", "color": "#fffff3" },
+    "Kostka": { "texture": "paving", "color": "#ffffff" }
+  }
+}

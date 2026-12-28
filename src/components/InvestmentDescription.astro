@@ -1,0 +1,17 @@
+---
+import { renderRichText } from '../lib/basehub-rich-text';
+import type { Investment } from '../lib/content';
+
+interface Props {
+  investment: Investment;
+}
+
+const descriptionHtml = renderRichText(Astro.props.investment.description);
+---
+
+{descriptionHtml && (
+  <div
+    class="prose max-w-3xl text-base leading-relaxed text-text-muted prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-text prose-a:text-accent prose-strong:text-text"
+    set:html={descriptionHtml}
+  />
+)}

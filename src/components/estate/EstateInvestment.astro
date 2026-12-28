@@ -1,0 +1,112 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { Investment } from '../../lib/content';
+import { localSlide } from '../../lib/gallery';
+import entrance from '../../assets/estate/renders/1-entrance.webp';
+import gardens from '../../assets/estate/renders/2-gardens.webp';
+import livingRoom from '../../assets/estate/renders/3-living-room.webp';
+import kitchen from '../../assets/estate/renders/4-kitchen.webp';
+import bedroom from '../../assets/estate/renders/5-bedroom.webp';
+import frontRoom from '../../assets/estate/renders/6-front-room.webp';
+import bathroom from '../../assets/estate/renders/7-bathroom.webp';
+import Icon from '../Icon.astro';
+import InvestmentDescription from '../InvestmentDescription.astro';
+import InvestmentGallery from '../InvestmentGallery.astro';
+import InvestmentLocation from '../InvestmentLocation.astro';
+import UnitAvailabilityTable from '../UnitAvailabilityTable.astro';
+import EstateExplorer from './EstateExplorer.astro';
+
+interface Props {
+  investment: Investment;
+}
+
+const { investment } = Astro.props;
+const { prospectusUrl, units } = investment;
+
+const renders: [ImageMetadata, string][] = [
+  [entrance, 'Wjazd na osiedle od strony ulicy'],
+  [gardens, 'Ogrody za domami'],
+  [livingRoom, 'Salon z kuchnią, przykładowa aranżacja'],
+  [kitchen, 'Kuchnia, przykładowa aranżacja'],
+  [bedroom, 'Sypialnia na piętrze, przykładowa aranżacja'],
+  [frontRoom, 'Pokój od strony ulicy, przykładowa aranżacja'],
+  [bathroom, 'Łazienka na piętrze, przykładowa aranżacja'],
+];
+const slides = await Promise.all(renders.map(([image, alt]) => localSlide(image, alt)));
+
+const sections = [
+  { id: 'domy', label: 'Domy i ceny' },
+  { id: 'wizualizacje', label: 'Wizualizacje' },
+  { id: 'osiedle', label: 'O osiedlu' },
+  { id: 'dokumenty', label: 'Dokumenty' },
+  { id: 'lokalizacja', label: 'Lokalizacja' },
+];
+const documents = [
+  { label: 'Prospekt informacyjny', url: prospectusUrl },
+  ...units.map(({ unitNumber, floorPlanUrl }) => ({
+    label: `Rzuty ${unitNumber} z wymiarami`,
+    url: floorPlanUrl,
+  })),
+].filter(({ url }) => url);
+---
+
+<EstateExplorer investment={investment} />
+
+<nav class="border-y border-border bg-background" aria-label="Na tej stronie">
+  <ul class="mx-auto flex max-w-site overflow-x-auto px-1 [scrollbar-width:none] sm:px-3">
+    {sections.map(({ id, label }) => (
+      <li class="shrink-0">
+        <a
+          href={`#${id}`}
+          class="inline-flex min-h-[54px] items-center px-3 text-sm font-semibold text-text-muted transition-colors hover:text-text"
+        >
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<div class="mx-auto max-w-site space-y-16 px-4 pt-4 pb-section *:scroll-mt-20 sm:space-y-20 sm:px-6">
+  <div id="domy" class="[&>div]:border-t-0">
+    <UnitAvailabilityTable units={units} explorable />
+  </div>
+
+  <div id="wizualizacje">
+    <div class="mb-6 max-w-2xl">
+      <h2 class="font-heading text-h2 font-semibold tracking-tight">Wizualizacje</h2>
+      <p class="mt-2 leading-relaxed text-text-muted">
+        Domy sprzedajemy w stanie deweloperskim. Meble i wykończenie wnętrz pokazują przykładową aranżację.
+      </p>
+    </div>
+    <InvestmentGallery name={investment.name} slides={slides} eager={false} />
+  </div>
+
+  <div id="osiedle">
+    <h2 class="mb-5 font-heading text-h2 font-semibold tracking-tight">O osiedlu</h2>
+    <InvestmentDescription investment={investment} />
+  </div>
+
+  <div id="dokumenty">
+    <h2 class="font-heading text-h2 font-semibold tracking-tight">Dokumenty</h2>
+    <ul class="mt-5 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
+      {documents.map(({ label, url }) => (
+        <li class="border-b border-border">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-[52px] items-center justify-between gap-4 font-semibold transition-colors hover:text-accent"
+          >
+            {label}
+            <Icon name="external" class="size-4 shrink-0" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div id="lokalizacja">
+    <InvestmentLocation investment={investment} />
+  </div>
+</div>

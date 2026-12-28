@@ -2,7 +2,7 @@ import { brand } from '../config/brand';
 import type { Investment } from './content';
 import { cmsImage } from './cms-image';
 
-const MENTIONS_BIALYSTOK = /bia[łl]ystok/i;
+const MENTIONS_BIALYSTOK = /bia[łl](y|ego|ym)stok/i;
 const MENTIONS_KRUPNIKI = /krupnik/i;
 
 /** Document title / og:title - keeps H1 as clean CMS `name`. */

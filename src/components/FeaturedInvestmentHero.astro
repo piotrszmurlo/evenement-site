@@ -1,15 +1,13 @@
 ---
-import { Image } from 'astro:assets';
 import ImagePlaceholder from './ImagePlaceholder.astro';
-import { cmsImage } from '../lib/cms-image';
+import { cmsImage, cmsImageSrcset } from '../lib/cms-image';
 import type { Investment } from '../lib/content';
 import { investmentImageAlt } from '../lib/investment-seo';
 
 interface Props {
   investment: Investment;
   ctaLabel?: string;
-  headingLevel?: 'h1' | 'h2';
-  statusLabel?: string;
+  pageHeading: string;
   /** Extra bottom margin when used above other listing sections. */
   class?: string;
 }
@@ -17,12 +15,10 @@ interface Props {
 const {
   investment,
   ctaLabel = 'Zobacz dostępne oferty',
-  headingLevel = 'h1',
-  statusLabel = investment.salesStatus === 'active' ? 'Aktualna inwestycja' : 'Zrealizowana inwestycja',
+  pageHeading,
   class: className,
 } = Astro.props;
 
-const HeadingTag = headingLevel;
 const imageAlt = investmentImageAlt(investment);
 ---
 
@@ -34,8 +30,10 @@ const imageAlt = investmentImageAlt(investment);
   ]}
 >
   {investment.coverImage ? (
-    <Image
+    <img
       src={cmsImage(investment.coverImage, 1920)}
+      srcset={cmsImageSrcset(investment.coverImage, [768, 1280, 1920, 2560])}
+      sizes="100vw"
       alt={imageAlt}
       width={1920}
       height={1080}
@@ -57,12 +55,12 @@ const imageAlt = investmentImageAlt(investment);
 
   <div class="absolute inset-x-0 bottom-0">
     <div class="mx-auto max-w-site px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-      <p class="topper topper-on-media text-accent">
-        {statusLabel}
-      </p>
-      <HeadingTag class="mt-3 max-w-3xl font-heading text-h1 font-semibold tracking-tight text-primary-fg sm:text-display">
+      <h1 class="topper topper-on-media font-body text-accent">
+        {pageHeading}
+      </h1>
+      <h2 class="mt-3 max-w-3xl font-heading text-h1 font-semibold tracking-tight text-primary-fg sm:text-display">
         {investment.name}
-      </HeadingTag>
+      </h2>
       <p class="mt-4 max-w-xl text-sm text-primary-fg/80 sm:text-base">
         {investment.locationAddress}
       </p>

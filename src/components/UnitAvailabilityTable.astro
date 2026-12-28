@@ -1,6 +1,7 @@
 ---
 import type { Unit } from '../lib/content';
 import { formatAreaM2 } from '../lib/content';
+import { unitInquiryHref } from '../lib/unit-inquiry';
 
 interface Props {
   units: Unit[];
@@ -31,7 +32,7 @@ const roomsLabel = (rooms: number) => {
 
 <div class="border-t border-border pt-12">
   <div class="mb-8 max-w-2xl">
-    <h3 class="font-heading text-h3 font-semibold tracking-tight text-text">Dostępne nieruchomości</h3>
+    <h2 class="font-heading text-h3 font-semibold tracking-tight text-text">Dostępne nieruchomości</h2>
     <p class="mt-2 text-sm leading-relaxed text-text-muted">
       Aktualna oferta – metraż, cena i dostępność.
     </p>
@@ -57,14 +58,14 @@ const roomsLabel = (rooms: number) => {
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-8">
             <div class="min-w-0">
               <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h4 class="font-heading text-lg font-semibold tracking-tight text-text sm:text-xl">
+                <h3 class="font-heading text-lg font-semibold tracking-tight text-text sm:text-xl">
                   {unit.unitNumber}
-                </h4>
+                </h3>
                 <span
                   class:list={[
                     'text-sm font-semibold tracking-wide',
                     unit.status === 'available'
-                      ? 'text-accent'
+                      ? 'text-accent-strong'
                       : unit.status === 'reserved'
                         ? 'text-secondary'
                         : 'text-text-muted',
@@ -98,7 +99,7 @@ const roomsLabel = (rooms: number) => {
                   href={unit.floorPlanUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent-strong"
                 >
                   Rzuty
                   <svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -109,8 +110,9 @@ const roomsLabel = (rooms: number) => {
 
               {unit.status !== 'sold' && (
                 <a
-                  href="/kontakt/"
-                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent"
+                  href={unitInquiryHref(unit.unitNumber)}
+                  data-astro-prefetch="hover"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent-strong"
                 >
                   Zapytaj o {unit.unitNumber}
                   <svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">

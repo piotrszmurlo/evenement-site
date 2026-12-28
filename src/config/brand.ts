@@ -16,9 +16,9 @@ export const brand = {
   // ── Site Identity ──────────────────────────────────────────────────────────
   name: 'Evenement',
   seoTitle: 'Evenement - Deweloper Białystok | Domy w Krupnikach',
-  tagline: 'Wyjątkowe osiedla domów jednorodzinnych',
+  tagline: 'Domy jednorodzinne w Krupnikach koło Białegostoku',
   description:
-    'Kameralne inwestycje w Krupnikach – blisko lasu, ciszy i spokoju.',
+    'Kameralne osiedla blisko lasu, ciszy i spokoju.',
   // Meta description for the homepage (aim for 140–160 chars). `description`
   // above is the short visible hero tagline.
   seoDescription:
@@ -41,7 +41,7 @@ export const brand = {
   },
 
   // ── Colour Palette ─────────────────────────────────────────────────────────
-  // Core: white · charcoal #292728 · orange #F87216 · stone secondary
+  // Core: white · charcoal #292728 · orange #F87216 (dark backgrounds) / #C2410C (buttons, light backgrounds) · stone secondary
   // Neutrals stay warm-neutral gray (no green cast). Orange is CTA-only.
   // Mirror these hex values in src/styles/theme.css.
   colors: {
@@ -52,6 +52,7 @@ export const brand = {
 
     // Orange - CTAs and highlights
     accent:       '#F87216',
+    accentStrong: '#C2410C',
     accentFg:     '#ffffff',
 
     // Stone - secondary accents (e.g. reserved status), not green

@@ -3,13 +3,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { brand } from "../config/brand";
-import { getDeveloperContact } from "../lib/content";
+import { getDeveloperContact, getInvestments } from "../lib/content";
 
 const contact = await getDeveloperContact();
+const openUnitNumbers = (await getInvestments())
+  .flatMap((investment) => investment.units)
+  .filter((unit) => unit.status !== "sold")
+  .map((unit) => unit.unitNumber);
 ---
 
 <BaseLayout
-  title="Kontakt"
+  title={`Kontakt – deweloper Krupniki, Białystok | ${brand.name}`}
   description={`Zadzwoń do ${brand.name}. Telefon, e-mail i dane dewelopera.`}
 >
   <Header slot="header" />
@@ -32,6 +36,15 @@ const contact = await getDeveloperContact();
             Porozmawiajmy o Twoim wymarzonym domu – chętnie odpowiemy na pytania
             i umówimy spotkanie.
           </p>
+
+          <p
+            class="text-lead font-semibold text-primary-fg"
+            data-unit-inquiry
+            data-open-units={JSON.stringify(openUnitNumbers)}
+            hidden
+          >
+            Pytasz o dom <span class="text-accent" data-unit-inquiry-number></span>
+          </p>
         </div>
 
         <div class="space-y-4">
@@ -53,6 +66,7 @@ const contact = await getDeveloperContact();
 
           <a
             href={`mailto:${contact.email}`}
+            data-unit-inquiry-email={contact.email}
             class="block text-lg font-semibold tracking-tight text-primary-fg underline-offset-4 transition-colors hover:text-accent hover:underline sm:text-xl"
           >
             {contact.email}
@@ -130,6 +144,27 @@ const contact = await getDeveloperContact();
 
   <Footer slot="footer" />
 </BaseLayout>
+
+<script>
+  import { UNIT_INQUIRY_PARAM, unitInquiryMailto } from "../lib/unit-inquiry";
+
+  const showUnitInquiry = () => {
+    const notice = document.querySelector<HTMLElement>("[data-unit-inquiry]");
+    const number = document.querySelector<HTMLElement>("[data-unit-inquiry-number]");
+    const emailLink = document.querySelector<HTMLAnchorElement>("[data-unit-inquiry-email]");
+    if (!notice || !number || !emailLink) return;
+
+    const requestedUnit = new URLSearchParams(window.location.search).get(UNIT_INQUIRY_PARAM);
+    const openUnits: string[] = JSON.parse(notice.dataset.openUnits ?? "[]");
+    if (!requestedUnit || !openUnits.includes(requestedUnit)) return;
+
+    number.textContent = requestedUnit;
+    notice.hidden = false;
+    emailLink.href = unitInquiryMailto(emailLink.dataset.unitInquiryEmail ?? "", requestedUnit);
+  };
+
+  document.addEventListener("astro:page-load", showUnitInquiry);
+</script>
 
 <style>
   @keyframes kontakt-rise {

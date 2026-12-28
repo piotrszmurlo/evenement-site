@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Unit inquiry', () => {
+  test('carries the chosen house to the contact page', async ({ page }) => {
+    await page.goto('/inwestycje/sloneczna-polana-iv/');
+    await page.getByRole('link', { name: 'Zapytaj o SP1' }).click();
+
+    await expect(page.getByText('Pytasz o dom SP1')).toBeVisible();
+    await expect(page.locator('[data-unit-inquiry-email]')).toHaveAttribute(
+      'href',
+      /^mailto:.+\?subject=Zapytanie%20o%20dom%20SP1$/,
+    );
+  });
+
+  test('ignores an unknown house in the URL', async ({ page }) => {
+    await page.goto('/kontakt/?dom=XX9');
+    await expect(page.locator('[data-unit-inquiry]')).toBeHidden();
+  });
+});
+
+test('full-size gallery image loads only after opening the viewer', async ({ page }) => {
+  await page.goto('/inwestycje/sloneczna-polana-iv/');
+  const viewerImage = page.locator('[data-gallery-viewer-image]');
+  await expect(viewerImage).not.toHaveAttribute('src');
+  await page.getByRole('button', { name: 'Powiększ zdjęcie 1' }).click();
+  await expect(viewerImage).toBeVisible();
+  await expect(viewerImage).toHaveAttribute('src', /width=2400/);
+});

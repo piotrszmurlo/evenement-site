@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { loadSitemapLastmod } from './src/lib/sitemap-lastmod.mjs';
 
-// The config runs before Astro loads .env files; real env vars take precedence.
+// The config runs before Astro loads .env files.
 const fileEnv = Object.assign(
   {},
   ...['.env', '.env.local']
@@ -35,7 +35,7 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: 'Archivo',
-      cssVariable: '--font-display',
+      cssVariable: '--font-archivo',
       subsets: ['latin', 'latin-ext'],
       weights: ['500', '600', '700'],
       styles: ['normal'],
@@ -43,7 +43,7 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: 'Source Sans 3',
-      cssVariable: '--font-body',
+      cssVariable: '--font-source-sans',
       subsets: ['latin', 'latin-ext'],
       weights: ['400', '500', '600', '700'],
       styles: ['normal'],

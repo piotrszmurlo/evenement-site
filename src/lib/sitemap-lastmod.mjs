@@ -1,13 +1,10 @@
+import { basehub } from 'basehub';
+import { basehubConfig } from './basehub-config.mjs';
+
 /**
- * Sitemap <lastmod> values derived from BaseHub edit timestamps.
- *
  * BaseHub does not bubble `_sys.lastModifiedAt` up from nested blocks: a new
  * price-history entry leaves its unit and investment timestamps unchanged.
- * Each page's date is therefore the newest timestamp across every block it
- * renders.
  */
-import { basehub } from 'basehub';
-
 const SYS = { _sys: { lastModifiedAt: true } };
 
 const LASTMOD_QUERY = {
@@ -35,14 +32,13 @@ const LASTMOD_QUERY = {
 
 /**
  * @param {Record<string, string | undefined>} env
- * @returns {Promise<(pathname: string) => string | undefined>} pathname → ISO date
+ * @returns {Promise<(pathname: string) => string | undefined>}
  */
 export async function loadSitemapLastmod(env) {
-  if (!(env.BASEHUB_URL || (env.BASEHUB_TEAM && env.BASEHUB_REPO))) {
-    return () => undefined;
-  }
+  const config = basehubConfig(env);
+  if (!config) return () => undefined;
 
-  const { content } = await basehub(basehubConfig(env)).query(LASTMOD_QUERY);
+  const { content } = await basehub(config).query(LASTMOD_QUERY);
   const byPath = new Map();
 
   const investmentDates = content.investments.items.map((investment) => {
@@ -74,10 +70,4 @@ function collectSys(node, out = []) {
 function newest(dates) {
   const valid = dates.filter(Boolean).sort();
   return valid.at(-1);
-}
-
-function basehubConfig(env) {
-  const { BASEHUB_TOKEN: token, BASEHUB_URL: url, BASEHUB_TEAM: team, BASEHUB_REPO: repo, BASEHUB_REF: ref } = env;
-  const base = url ? { url } : { team, repo };
-  return { ...base, ...(token && { token }), ...(ref && { ref }) };
 }

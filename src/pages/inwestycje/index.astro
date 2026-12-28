@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import FeaturedInvestmentHero from '../../components/FeaturedInvestmentHero.astro';
+import FeaturedInvestment from '../../components/FeaturedInvestment.astro';
+import Icon from '../../components/Icon.astro';
 import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
 import { brand } from '../../config/brand';
 import { Image } from 'astro:assets';
@@ -11,23 +10,21 @@ import { investmentImageAlt } from '../../lib/investment-seo';
 import { cmsImage } from '../../lib/cms-image';
 
 const investments = await getInvestments();
-const activeInvestments = investments.filter((investment) => investment.salesStatus === 'active');
-const completedInvestments = investments.filter((investment) => investment.salesStatus !== 'active');
-const featured = activeInvestments[0];
-const restActive = activeInvestments.slice(1);
+const [featured, ...restActive] = investments.filter((investment) => investment.salesStatus === 'active');
+const completedInvestments = investments.filter((investment) => investment.salesStatus === 'ended');
 ---
 
 <BaseLayout
   title={`Inwestycje – domy w Krupnikach koło Białegostoku | ${brand.name}`}
   description={`Aktualne i zrealizowane inwestycje dewelopera ${brand.name} – kameralne osiedla w Krupnikach koło Białegostoku, w tym Słoneczna Polana.`}
+  headerOverMedia={Boolean(featured)}
 >
-  <Header slot="header" overlay={Boolean(featured)} />
-
   {featured && (
-    <FeaturedInvestmentHero
+    <FeaturedInvestment
       investment={featured}
-      pageHeading="Domy na sprzedaż w Krupnikach koło Białegostoku"
+      eyebrow="Domy na sprzedaż w Krupnikach koło Białegostoku"
       ctaLabel="Zobacz szczegóły inwestycji"
+      leadsPage
     />
   )}
 
@@ -61,10 +58,7 @@ const restActive = activeInvestments.slice(1);
                         class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <ImagePlaceholder
-                        label="Placeholder inwestycji do uzupełnienia"
-                        class="size-full"
-                      />
+                      <ImagePlaceholder class="size-full" />
                     )}
                   </div>
 
@@ -82,15 +76,10 @@ const restActive = activeInvestments.slice(1);
 
                   <span class="inline-flex items-center gap-2 text-sm font-semibold text-text transition-colors group-hover:text-accent sm:justify-self-end">
                     Szczegóły
-                    <svg
+                    <Icon
+                      name="arrow-right"
                       class="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
+                    />
                   </span>
                 </a>
               ))}
@@ -132,10 +121,7 @@ const restActive = activeInvestments.slice(1);
                         class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <ImagePlaceholder
-                        label="Placeholder inwestycji do uzupełnienia"
-                        class="absolute inset-0 size-full"
-                      />
+                      <ImagePlaceholder class="absolute inset-0 size-full" />
                     )}
                     <div
                       class="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-dark/5"
@@ -153,15 +139,10 @@ const restActive = activeInvestments.slice(1);
                       </p>
                       <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-fg transition-colors group-hover:text-accent">
                         Zobacz inwestycję
-                        <svg
+                        <Icon
+                          name="arrow-right"
                           class="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
+                        />
                       </span>
                     </div>
                   </a>
@@ -174,7 +155,7 @@ const restActive = activeInvestments.slice(1);
     </section>
   )}
 
-  {!featured && restActive.length === 0 && completedInvestments.length === 0 && (
+  {investments.length === 0 && (
     <section class="py-section">
       <div class="mx-auto max-w-site px-4 text-center sm:px-6">
         <h1 class="font-heading text-h1 font-semibold tracking-tight text-text">Inwestycje</h1>
@@ -182,6 +163,4 @@ const restActive = activeInvestments.slice(1);
       </div>
     </section>
   )}
-
-  <Footer slot="footer" />
 </BaseLayout>

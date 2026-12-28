@@ -1,51 +1,24 @@
 ---
 import { brand } from '../config/brand';
-import { heroImage as localHeroImage } from '../config/images';
 import { cmsImage, cmsImageSrcset } from '../lib/cms-image';
 
-const PLACEHOLDER = 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&q=80';
-
 interface Props {
-  heading?: string;
-  description?: string;
-  ctaLabel?: string;
-  ctaHref?: string;
-  imageSrc?: string;
-  imageGallery?: string[];
-  imageAlt?: string;
+  images: string[];
+  imageAlt: string;
 }
 
-const {
-  heading = brand.tagline,
-  description = brand.description,
-  ctaLabel = 'Zobacz inwestycje',
-  ctaHref = '/inwestycje',
-  imageSrc,
-  imageGallery = [],
-  imageAlt = 'Osiedle mieszkaniowe Evenement',
-} = Astro.props;
-
-const fallbackImage =
-  typeof localHeroImage === 'string'
-    ? localHeroImage
-    : localHeroImage?.src ?? PLACEHOLDER;
-
-const galleryImages =
-  imageGallery.length > 0
-    ? imageGallery
-    : [imageSrc ?? fallbackImage];
+const { images, imageAlt } = Astro.props;
 ---
 
 <section
   class="relative isolate min-h-[100svh] overflow-hidden bg-dark text-primary-fg"
-  data-hero-gallery-root
   aria-label="Wprowadzenie"
 >
-  <div class="absolute inset-0" data-hero-gallery>
-    <div class="embla h-full overflow-hidden" data-hero-gallery-viewport>
-      <div class="embla__container flex h-full">
-        {galleryImages.map((src, index) => (
-          <div class="embla__slide relative min-w-0 flex-[0_0_100%] overflow-hidden">
+  <div class="absolute inset-0">
+    <div class="h-full overflow-hidden" data-hero-carousel>
+      <div class="flex h-full">
+        {images.map((src, index) => (
+          <div class="relative min-w-0 flex-[0_0_100%] overflow-hidden">
             <img
               src={cmsImage(src, 1920)}
               srcset={cmsImageSrcset(src, [768, 1280, 1920, 2560])}
@@ -78,20 +51,15 @@ const galleryImages =
         class="font-heading text-[clamp(2.625rem,1rem+8vw,5rem)] font-semibold leading-[1.05] tracking-tight text-primary-fg"
         transition:name="hero-heading"
       >
-        {heading}
+        {brand.tagline}
       </h1>
 
       <p class="max-w-md text-lead leading-relaxed text-primary-fg/80">
-        {description}
+        {brand.heroLead}
       </p>
 
       <div class="pt-1">
-        <a
-          href={ctaHref}
-          class="btn-accent"
-        >
-          {ctaLabel}
-        </a>
+        <a href="/inwestycje/" class="btn-accent">Zobacz inwestycje</a>
       </div>
     </div>
   </div>
@@ -136,56 +104,28 @@ const galleryImages =
 
 <script>
   import EmblaCarousel from 'embla-carousel';
+  import { onEachPage } from '../scripts/on-each-page';
 
   const AUTOPLAY_DELAY_MS = 5500;
-  const HERO_GALLERY_KEY = '__heroGalleryCleanup';
 
-  const destroyHeroGallery = () => {
-    const root = document.querySelector('[data-hero-gallery]');
-    const cleanup = root?.[HERO_GALLERY_KEY];
-    if (typeof cleanup === 'function') cleanup();
-  };
+  onEachPage((signal) => {
+    const viewport = document.querySelector<HTMLElement>('[data-hero-carousel]');
+    if (!viewport || viewport.querySelectorAll('img').length < 2) return;
 
-  const initHeroGallery = () => {
-    const root = document.querySelector('[data-hero-gallery]');
-    const viewport = root?.querySelector('[data-hero-gallery-viewport]');
+    const carousel = EmblaCarousel(viewport, { loop: true, align: 'start', duration: 40 });
 
-    if (!root || !viewport) return;
-    destroyHeroGallery();
-
-    const slideCount = root.querySelectorAll('.embla__slide').length;
-    if (slideCount <= 1) return;
-
-    const embla = EmblaCarousel(viewport, {
-      loop: true,
-      align: 'start',
-      skipSnaps: false,
-      containScroll: false,
-      watchDrag: true,
-      duration: 40,
-    });
-
-    let autoplayId = window.setInterval(() => {
-      embla.scrollNext();
-    }, AUTOPLAY_DELAY_MS);
-
+    let autoplay: number | undefined;
     const restartAutoplay = () => {
-      window.clearInterval(autoplayId);
-      autoplayId = window.setInterval(() => {
-        embla.scrollNext();
-      }, AUTOPLAY_DELAY_MS);
+      window.clearInterval(autoplay);
+      autoplay = window.setInterval(() => carousel.scrollNext(), AUTOPLAY_DELAY_MS);
     };
 
-    embla.on('pointerDown', restartAutoplay);
-    embla.on('settle', restartAutoplay);
-    root[HERO_GALLERY_KEY] = () => {
-      window.clearInterval(autoplayId);
-      embla.destroy();
-      delete root[HERO_GALLERY_KEY];
-    };
-  };
-
-  initHeroGallery();
-  document.addEventListener('astro:page-load', initHeroGallery);
-  document.addEventListener('astro:before-swap', destroyHeroGallery);
+    restartAutoplay();
+    carousel.on('pointerDown', restartAutoplay);
+    carousel.on('settle', restartAutoplay);
+    signal.addEventListener('abort', () => {
+      window.clearInterval(autoplay);
+      carousel.destroy();
+    });
+  });
 </script>

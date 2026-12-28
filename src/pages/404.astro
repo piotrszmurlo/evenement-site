@@ -1,16 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import { brand } from '../config/brand';
 ---
 
 <BaseLayout
-  title="Nie znaleziono strony"
+  title={`Nie znaleziono strony – ${brand.name}`}
   description="Ta strona nie istnieje lub została przeniesiona."
+  noindex
 >
-  <meta slot="head" name="robots" content="noindex" />
-  <Header slot="header" />
-
   <section class="bg-background py-section">
     <div class="mx-auto max-w-site px-4 sm:px-6">
       <div class="max-w-2xl">
@@ -38,6 +35,4 @@ import Footer from '../components/Footer.astro';
       </div>
     </div>
   </section>
-
-  <Footer slot="footer" />
 </BaseLayout>

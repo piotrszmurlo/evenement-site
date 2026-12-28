@@ -1,0 +1,42 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import { cmsImage } from '../lib/cms-image';
+
+interface Props extends HTMLAttributes<'div'> {
+  images: string[];
+  buttonLabel: string;
+  buttonClass: string;
+}
+
+const { images, buttonLabel, buttonClass, class: className, ...attributes } = Astro.props;
+---
+
+<div
+  class:list={['flex min-w-0 gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]', className]}
+  role="group"
+  {...attributes}
+>
+  {
+    images.map((src, index) => (
+      <button
+        type="button"
+        class:list={[
+          'relative aspect-[4/3] w-24 shrink-0 overflow-hidden opacity-40 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 aria-pressed:opacity-100 sm:w-28',
+          buttonClass,
+        ]}
+        aria-label={`${buttonLabel} ${index + 1}`}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+      >
+        <Image
+          src={cmsImage(src, 480)}
+          alt=""
+          width={240}
+          height={180}
+          class="h-full w-full object-cover"
+          loading="lazy"
+        />
+      </button>
+    ))
+  }
+</div>

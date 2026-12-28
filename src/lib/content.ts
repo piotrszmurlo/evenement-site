@@ -1,83 +1,12 @@
 import { basehub } from 'basehub';
-import type { BasehubRichTextDocument } from './basehub-rich-text';
+import { basehubConfig } from './basehub-config.mjs';
+import type { RichTextNode } from './basehub-rich-text';
 
-type SalesStatus = 'active' | 'ended';
-type UnitStatus = 'available' | 'reserved' | 'sold';
-type PropertyType = 'dom jednorodzinny' | 'dom w zabudowie szeregowej' | 'lokal mieszkalny';
+const SALES_STATUSES = ['active', 'ended'] as const;
+const UNIT_STATUSES = ['available', 'reserved', 'sold'] as const;
 
-interface CmsAsset {
-  url: string;
-  alt?: string | null;
-}
-
-interface CmsGalleryItem {
-  image: CmsAsset;
-}
-
-interface CmsHomepageContent {
-  homepageImage1?: CmsAsset | null;
-  homepageImage2?: CmsAsset | null;
-  homepageImage3?: CmsAsset | null;
-  homepageImage4?: CmsAsset | null;
-  homepageImage5?: CmsAsset | null;
-}
-
-interface CmsAddress {
-  city: string;
-  street: string;
-  buildingNumber: string;
-  unitNumber?: string | null;
-  postalCode: string;
-}
-
-interface CmsDeveloperContact {
-  name: string;
-  phone: string;
-  email: string;
-  legalForm?: string | null;
-  nip?: string | null;
-  regon?: string | null;
-  registeredAddress: CmsAddress;
-}
-
-interface CmsPriceHistoryEntry {
-  validFrom: string;
-  pricePerM2: number;
-  baseTotalPrice: number;
-}
-
-interface CmsUnit {
-  unitNumber: string;
-  slug: string;
-  propertyType: PropertyType;
-  status: UnitStatus;
-  usableAreaM2: number;
-  plotAreaM2: number;
-  rooms: number;
-  description: string;
-  floorPlanFile?: CmsAsset | null;
-  gallery: CmsGalleryItem[];
-  priceHistory: CmsPriceHistoryEntry[];
-}
-
-interface CmsInvestment {
-  name: string;
-  slug: string;
-  summary: string;
-  description: BasehubRichTextDocument | null;
-  locationAddress: string;
-  mapEmbedUrl?: string | null;
-  mapLink?: string | null;
-  prospectusFile?: CmsAsset | null;
-  salesStatus: SalesStatus;
-  gallery: CmsGalleryItem[];
-  units: CmsUnit[];
-}
-
-interface SiteContent {
-  investments: CmsInvestment[];
-  developer: CmsDeveloperContact;
-}
+export type SalesStatus = (typeof SALES_STATUSES)[number];
+export type UnitStatus = (typeof UNIT_STATUSES)[number];
 
 export interface PriceHistoryEntry {
   validFrom: string;
@@ -87,16 +16,12 @@ export interface PriceHistoryEntry {
 
 export interface Unit {
   unitNumber: string;
-  slug: string;
-  propertyType: PropertyType;
   status: UnitStatus;
   usableAreaM2: number;
   plotAreaM2: number;
   rooms: number;
   description: string;
   floorPlanUrl?: string;
-  gallery: string[];
-  coverImage?: string;
   currentPrice: PriceHistoryEntry;
   priceHistory: PriceHistoryEntry[];
 }
@@ -105,7 +30,7 @@ export interface Investment {
   name: string;
   slug: string;
   summary: string;
-  description: BasehubRichTextDocument | null;
+  description: RichTextNode[];
   locationAddress: string;
   mapEmbedUrl?: string;
   mapLink?: string;
@@ -116,48 +41,34 @@ export interface Investment {
   units: Unit[];
 }
 
-export interface HomepageContent {
-  homepageGallery: string[];
-}
-
 export interface DeveloperContact {
   name: string;
   phone: string;
-  phoneFormatted: string;
-  phoneHref: string;
   email: string;
   legalForm?: string;
   nip?: string;
-  nipFormatted?: string;
   regon?: string;
   registeredAddress: {
-    lineOne: string;
-    lineTwo?: string;
+    street: string;
+    city: string;
   };
 }
 
+interface SiteContent {
+  homepageGallery: string[];
+  developer: DeveloperContact;
+  investments: Investment[];
+}
+
+const IMAGE_URL = { url: true } as const;
+
 const SITE_CONTENT_QUERY = {
   content: {
-    homepageImage1: {
-      url: true,
-      alt: true,
-    },
-    homepageImage2: {
-      url: true,
-      alt: true,
-    },
-    homepageImage3: {
-      url: true,
-      alt: true,
-    },
-    homepageImage4: {
-      url: true,
-      alt: true,
-    },
-    homepageImage5: {
-      url: true,
-      alt: true,
-    },
+    homepageImage1: IMAGE_URL,
+    homepageImage2: IMAGE_URL,
+    homepageImage3: IMAGE_URL,
+    homepageImage4: IMAGE_URL,
+    homepageImage5: IMAGE_URL,
     developer: {
       name: true,
       phone: true,
@@ -178,47 +89,22 @@ const SITE_CONTENT_QUERY = {
         name: true,
         slug: true,
         summary: true,
-        description: {
-          json: {
-            content: true,
-          },
-        },
+        description: { json: { content: true } },
         locationAddress: true,
         mapEmbedUrl: true,
         mapLink: true,
-        prospectusFile: {
-          url: true,
-        },
+        prospectusFile: { url: true },
         salesStatus: true,
-        gallery: {
-          items: {
-            image: {
-              url: true,
-              alt: true,
-            },
-          },
-        },
+        gallery: { items: { image: IMAGE_URL } },
         units: {
           items: {
             unitNumber: true,
-            slug: true,
-            propertyType: true,
             status: true,
             usableAreaM2: true,
             plotAreaM2: true,
             rooms: true,
             description: true,
-            floorPlanFile: {
-              url: true,
-            },
-            gallery: {
-              items: {
-                image: {
-                  url: true,
-                  alt: true,
-                },
-              },
-            },
+            floorPlanFile: { url: true },
             priceHistory: {
               items: {
                 validFrom: true,
@@ -233,480 +119,193 @@ const SITE_CONTENT_QUERY = {
   },
 } as const;
 
-let investmentsPromise: Promise<Investment[]> | undefined;
-let homepageContentPromise: Promise<HomepageContent> | undefined;
-let developerContactPromise: Promise<DeveloperContact> | undefined;
-let siteContentPromise: Promise<(SiteContent & CmsHomepageContent & { _sourceLabel: string })> | undefined;
+type CmsContent = Awaited<ReturnType<typeof queryCmsContent>>;
+type CmsDeveloper = CmsContent['developer'];
+type CmsInvestment = CmsContent['investments']['items'][number];
+type CmsUnit = CmsInvestment['units']['items'][number];
 
-export async function getInvestments(): Promise<Investment[]> {
-  investmentsPromise ??= loadInvestments();
-  return investmentsPromise;
-}
+let siteContent: Promise<SiteContent> | undefined;
 
-export async function getHomepageContent(): Promise<HomepageContent> {
-  homepageContentPromise ??= loadHomepageContent();
-  return homepageContentPromise;
+export async function getHomepageGallery(): Promise<string[]> {
+  return (await getSiteContent()).homepageGallery;
 }
 
 export async function getDeveloperContact(): Promise<DeveloperContact> {
-  developerContactPromise ??= loadDeveloperContact();
-  return developerContactPromise;
+  return (await getSiteContent()).developer;
 }
 
-export async function getInvestmentBySlug(slug: string): Promise<Investment | undefined> {
-  const investments = await getInvestments();
-  return investments.find((investment) => investment.slug === slug);
+export async function getInvestments(): Promise<Investment[]> {
+  return (await getSiteContent()).investments;
 }
 
-export async function getUnitBySlug(investmentSlug: string, unitSlug: string) {
-  const investment = await getInvestmentBySlug(investmentSlug);
-  if (!investment) return undefined;
+function getSiteContent(): Promise<SiteContent> {
+  siteContent ??= loadSiteContent();
+  return siteContent;
+}
 
-  const unit = investment.units.find((entry) => entry.slug === unitSlug);
-  if (!unit) return undefined;
+async function loadSiteContent(): Promise<SiteContent> {
+  const content = await queryCmsContent();
+  const errors = new ContentErrors();
+  const investments = content.investments.items.map((investment, index) =>
+    toInvestment(investment, `investments[${index}]`, errors),
+  );
+  errors.requireUnique('investments[].slug', investments.map(({ slug }) => slug));
+  errors.throwIfAny();
 
   return {
-    investment,
-    unit,
+    homepageGallery: [
+      content.homepageImage1,
+      content.homepageImage2,
+      content.homepageImage3,
+      content.homepageImage4,
+      content.homepageImage5,
+    ].flatMap((image) => image?.url || []),
+    developer: toDeveloperContact(content.developer),
+    investments,
   };
 }
 
-export function formatPropertyTypeLabel(propertyType: PropertyType): string {
-  if (propertyType === 'lokal mieszkalny') {
-    return 'nieruchomość mieszkalna';
-  }
-
-  return propertyType;
-}
-
-export function formatAreaM2(value: number): string {
-  return value.toLocaleString('pl-PL', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+async function queryCmsContent() {
+  const config = basehubConfig({
+    BASEHUB_URL: import.meta.env.BASEHUB_URL,
+    BASEHUB_TEAM: import.meta.env.BASEHUB_TEAM,
+    BASEHUB_REPO: import.meta.env.BASEHUB_REPO,
+    BASEHUB_TOKEN: import.meta.env.BASEHUB_TOKEN,
+    BASEHUB_REF: import.meta.env.BASEHUB_REF,
   });
-}
 
-async function loadInvestments(): Promise<Investment[]> {
-  const content = await getSiteContent();
-  return normalizeAndValidate(content, content._sourceLabel);
-}
-
-async function loadHomepageContent(): Promise<HomepageContent> {
-  const content = await getSiteContent();
-
-  return {
-    homepageGallery: normalizeHomepageImages(content),
-  };
-}
-
-async function loadDeveloperContact(): Promise<DeveloperContact> {
-  const content = await getSiteContent();
-  const developer = content.developer;
-  const phone = developer.phone.trim();
-  const nip = developer.nip?.trim();
-
-  return {
-    name: developer.name,
-    phone,
-    phoneFormatted: formatPhoneDisplay(phone),
-    phoneHref: normalizePhoneHref(phone),
-    email: developer.email,
-    legalForm: developer.legalForm?.trim() || undefined,
-    nip: nip || undefined,
-    nipFormatted: nip ? formatNipDisplay(nip) : undefined,
-    regon: developer.regon?.trim() || undefined,
-    registeredAddress: formatAddress(developer.registeredAddress),
-  };
-}
-
-async function getSiteContent(): Promise<SiteContent & CmsHomepageContent & { _sourceLabel: string }> {
-  siteContentPromise ??= loadSiteContent();
-  return siteContentPromise;
-}
-
-async function loadSiteContent(): Promise<SiteContent & CmsHomepageContent & { _sourceLabel: string }> {
-  if (!hasBasehubCredentials()) {
+  if (!config) {
     throw new Error(
-      'BaseHub content is required, but no BaseHub credentials were found. Set BASEHUB_URL or BASEHUB_TEAM and BASEHUB_REPO, plus BASEHUB_TOKEN if needed.',
+      'BaseHub credentials are missing. Set BASEHUB_URL, or BASEHUB_TEAM and BASEHUB_REPO, plus BASEHUB_TOKEN if needed.',
     );
   }
 
-  debugLog('Loading BaseHub content', {
-    hasBasehubCredentials: true,
-  });
-
-  return { ...(await loadBasehubContent()), _sourceLabel: 'BaseHub' };
+  const { content } = await basehub(config).query(SITE_CONTENT_QUERY);
+  return content;
 }
 
-function hasBasehubCredentials(): boolean {
-  return Boolean(
-    import.meta.env.BASEHUB_URL ||
-      (import.meta.env.BASEHUB_TEAM && import.meta.env.BASEHUB_REPO),
-  );
-}
-
-async function loadBasehubContent(): Promise<SiteContent & CmsHomepageContent> {
-  const config = getBasehubConfig();
-  debugLog('Querying BaseHub', {
-    hasToken: Boolean(config.token),
-    hasUrl: 'url' in config && Boolean(config.url),
-    hasTeam: 'team' in config && Boolean(config.team),
-    hasRepo: 'repo' in config && Boolean(config.repo),
-  });
-
-  const data = await basehub(config).query(SITE_CONTENT_QUERY as any);
-  const investments = data.content?.investments?.items ?? [];
-
-  debugLog('BaseHub response received', {
-    investmentCount: investments.length,
-    investmentSlugs: investments.map((investment) => investment.slug),
-  });
+function toDeveloperContact(developer: CmsDeveloper): DeveloperContact {
+  const { street, buildingNumber, unitNumber, postalCode, city } = developer.registeredAddress;
+  const building = [buildingNumber, unitNumber?.trim()].filter(Boolean).join('/');
 
   return {
-    homepageImage1: data.content?.homepageImage1?.url
-      ? { url: data.content.homepageImage1.url, alt: data.content.homepageImage1.alt }
-      : null,
-    homepageImage2: data.content?.homepageImage2?.url
-      ? { url: data.content.homepageImage2.url, alt: data.content.homepageImage2.alt }
-      : null,
-    homepageImage3: data.content?.homepageImage3?.url
-      ? { url: data.content.homepageImage3.url, alt: data.content.homepageImage3.alt }
-      : null,
-    homepageImage4: data.content?.homepageImage4?.url
-      ? { url: data.content.homepageImage4.url, alt: data.content.homepageImage4.alt }
-      : null,
-    homepageImage5: data.content?.homepageImage5?.url
-      ? { url: data.content.homepageImage5.url, alt: data.content.homepageImage5.alt }
-      : null,
-    developer: {
-      name: data.content.developer.name,
-      phone: data.content.developer.phone,
-      email: data.content.developer.email,
-      legalForm: data.content.developer.legalForm,
-      nip: data.content.developer.nip,
-      regon: data.content.developer.regon,
-      registeredAddress: {
-        city: data.content.developer.registeredAddress.city,
-        street: data.content.developer.registeredAddress.street,
-        buildingNumber: data.content.developer.registeredAddress.buildingNumber,
-        unitNumber: data.content.developer.registeredAddress.unitNumber,
-        postalCode: data.content.developer.registeredAddress.postalCode,
-      },
+    name: developer.name,
+    phone: developer.phone,
+    email: developer.email,
+    legalForm: optionalText(developer.legalForm),
+    nip: optionalText(developer.nip),
+    regon: optionalText(developer.regon),
+    registeredAddress: {
+      street: `${street} ${building}`,
+      city: `${postalCode} ${city}`,
     },
-    investments: investments.map((investment) => ({
-      name: investment.name,
-      slug: investment.slug,
-      summary: investment.summary,
-      description: investment.description,
-      locationAddress: investment.locationAddress,
-      mapEmbedUrl: investment.mapEmbedUrl,
-      mapLink: investment.mapLink,
-      prospectusFile: investment.prospectusFile?.url
-        ? { url: investment.prospectusFile.url }
-        : null,
-      salesStatus: investment.salesStatus,
-      gallery: investment.gallery.items.map((item) => ({
-        image: {
-          url: item.image.url,
-          alt: item.image.alt,
-        },
-      })),
-      units: investment.units.items.map((unit) => ({
-        unitNumber: unit.unitNumber,
-        slug: unit.slug,
-        propertyType: unit.propertyType,
-        status: unit.status,
-        usableAreaM2: unit.usableAreaM2,
-        plotAreaM2: unit.plotAreaM2,
-        rooms: unit.rooms,
-        description: unit.description,
-        floorPlanFile: unit.floorPlanFile?.url
-          ? { url: unit.floorPlanFile.url }
-          : null,
-        gallery: unit.gallery.items.map((item) => ({
-          image: {
-            url: item.image.url,
-            alt: item.image.alt,
-          },
-        })),
-        priceHistory: unit.priceHistory.items.map((entry) => ({
-          validFrom: entry.validFrom,
-          pricePerM2: entry.pricePerM2,
-          baseTotalPrice: entry.baseTotalPrice,
-        })),
-      })),
-    })),
   };
 }
 
-function formatAddress(address: CmsAddress): DeveloperContact['registeredAddress'] {
-  const lineOne = [address.street, address.buildingNumber].filter(Boolean).join(' ');
-  const lineTwo = [address.postalCode, address.city].filter(Boolean).join(' ');
-  const unitNumber = address.unitNumber?.trim();
+function toInvestment(investment: CmsInvestment, path: string, errors: ContentErrors): Investment {
+  errors.requireText(`${path}.name`, investment.name);
+  errors.requireText(`${path}.slug`, investment.slug);
+  errors.requireText(`${path}.summary`, investment.summary);
+  errors.requireText(`${path}.locationAddress`, investment.locationAddress);
+  errors.requireOneOf(`${path}.salesStatus`, investment.salesStatus, SALES_STATUSES);
+
+  const description: RichTextNode[] = investment.description.json.content ?? [];
+  if (description.length === 0) errors.add(`${path}.description must contain rich text content.`);
+
+  const gallery = investment.gallery.items.map(({ image }) => image.url);
+  if (gallery.length === 0) {
+    console.warn(`[content] Investment "${investment.slug}" has no gallery images`);
+  }
 
   return {
-    lineOne: unitNumber ? `${lineOne}/${unitNumber}` : lineOne,
-    lineTwo: lineTwo || undefined,
+    name: investment.name,
+    slug: investment.slug,
+    summary: investment.summary,
+    description,
+    locationAddress: investment.locationAddress,
+    mapEmbedUrl: optionalText(investment.mapEmbedUrl),
+    mapLink: optionalText(investment.mapLink),
+    prospectusUrl: investment.prospectusFile?.url,
+    salesStatus: investment.salesStatus,
+    gallery,
+    coverImage: gallery[0],
+    units: investment.units.items.map((unit, index) =>
+      toUnit(unit, `${path}.units[${index}]`, errors),
+    ),
   };
 }
 
-function normalizePhoneHref(phone: string): string {
-  const normalized = phone.replace(/[^\d+]/g, '');
-  return normalized.startsWith('+') ? normalized : `+48${normalized}`;
-}
+function toUnit(unit: CmsUnit, path: string, errors: ContentErrors): Unit {
+  errors.requireText(`${path}.unitNumber`, unit.unitNumber);
+  errors.requireText(`${path}.description`, unit.description);
+  errors.requireOneOf(`${path}.status`, unit.status, UNIT_STATUSES);
+  errors.requirePositive(`${path}.usableAreaM2`, unit.usableAreaM2);
+  errors.requirePositive(`${path}.plotAreaM2`, unit.plotAreaM2);
+  errors.requirePositive(`${path}.rooms`, unit.rooms);
 
-export function formatPhoneDisplay(phone: string): string {
-  const trimmed = phone.trim();
-  const normalized = trimmed.replace(/[^\d+]/g, '');
-  const digits = normalized.replace(/\D/g, '');
-
-  if (digits.length === 9) {
-    return `+48 ${digits.replace(/(\d{3})(?=\d)/g, '$1 ')}`;
-  }
-
-  if (digits.startsWith('48') && digits.length === 11) {
-    const subscriber = digits.slice(2).replace(/(\d{3})(?=\d)/g, '$1 ');
-    return `+48 ${subscriber}`;
-  }
-
-  return trimmed;
-}
-
-function formatNipDisplay(nip: string): string {
-  const digits = nip.replace(/\D/g, '');
-
-  if (digits.length === 10) {
-    return digits.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
-  }
-
-  return digits.replace(/(\d{3})(?=\d)/g, '$1 ');
-}
-
-function getBasehubConfig() {
-  const token = import.meta.env.BASEHUB_TOKEN;
-  const url = import.meta.env.BASEHUB_URL;
-  const team = import.meta.env.BASEHUB_TEAM;
-  const repo = import.meta.env.BASEHUB_REPO;
-  const ref = import.meta.env.BASEHUB_REF;
-
-  if (url) {
-    return token ? { token, url, ref } : { url, ref };
-  }
-
-  if (team && repo) {
-    return token ? { token, team, repo, ref } : { team, repo, ref };
-  }
-
-  return token ? { token, ref } : ref ? { ref } : {};
-}
-
-function normalizeAndValidate(content: SiteContent, label: string): Investment[] {
-  const errors: string[] = [];
-  const seenInvestmentSlugs = new Set<string>();
-
-  const investments = content.investments.map((investment, investmentIndex) => {
-    const investmentPath = `investments[${investmentIndex}]`;
-    validateRequiredString(errors, `${investmentPath}.name`, investment.name);
-    validateRequiredString(errors, `${investmentPath}.slug`, investment.slug);
-    validateRequiredString(errors, `${investmentPath}.summary`, investment.summary);
-    validateRichTextDocument(errors, `${investmentPath}.description`, investment.description);
-    validateRequiredString(errors, `${investmentPath}.locationAddress`, investment.locationAddress);
-
-    if (!isSalesStatus(investment.salesStatus)) {
-      errors.push(`${investmentPath}.salesStatus must be "active" or "ended".`);
-    }
-
-    if (seenInvestmentSlugs.has(investment.slug)) {
-      errors.push(`${investmentPath}.slug must be unique.`);
-    }
-    seenInvestmentSlugs.add(investment.slug);
-
-    const gallery = normalizeGallery(investment.gallery, `${investmentPath}.gallery`, errors, false);
-    if (gallery.length === 0) {
-      warnLog('Investment is missing gallery images', {
-        source: label,
-        investmentSlug: investment.slug,
-        investmentName: investment.name,
-        path: `${investmentPath}.gallery`,
-      });
-    }
-    const seenUnitSlugs = new Set<string>();
-
-    const units = investment.units.map((unit, unitIndex) => {
-      const unitPath = `${investmentPath}.units[${unitIndex}]`;
-      validateRequiredString(errors, `${unitPath}.unitNumber`, unit.unitNumber);
-      validateRequiredString(errors, `${unitPath}.slug`, unit.slug);
-      validateRequiredString(errors, `${unitPath}.description`, unit.description);
-
-      if (!isPropertyType(unit.propertyType)) {
-        errors.push(`${unitPath}.propertyType is invalid.`);
-      }
-
-      if (!isUnitStatus(unit.status)) {
-        errors.push(`${unitPath}.status is invalid.`);
-      }
-
-      validatePositiveNumber(errors, `${unitPath}.usableAreaM2`, unit.usableAreaM2);
-      validatePositiveNumber(errors, `${unitPath}.plotAreaM2`, unit.plotAreaM2);
-      validatePositiveNumber(errors, `${unitPath}.rooms`, unit.rooms);
-
-      if (seenUnitSlugs.has(unit.slug)) {
-        errors.push(`${unitPath}.slug must be unique within an investment.`);
-      }
-      seenUnitSlugs.add(unit.slug);
-
-      const unitGallery = normalizeGallery(
-        unit.gallery,
-        `${unitPath}.gallery`,
-        errors,
-        false,
-      );
-      if (unitGallery.length === 0) {
-        warnLog('Unit is missing gallery images', {
-          source: label,
-          investmentSlug: investment.slug,
-          unitSlug: unit.slug,
-          unitNumber: unit.unitNumber,
-          path: `${unitPath}.gallery`,
-        });
-      }
-      const priceHistory = unit.priceHistory
-        .map((entry, entryIndex) => {
-          const entryPath = `${unitPath}.priceHistory[${entryIndex}]`;
-          validateRequiredString(errors, `${entryPath}.validFrom`, entry.validFrom);
-          validatePositiveNumber(errors, `${entryPath}.pricePerM2`, entry.pricePerM2);
-          validatePositiveNumber(errors, `${entryPath}.baseTotalPrice`, entry.baseTotalPrice);
-
-          if (Number.isNaN(Date.parse(entry.validFrom))) {
-            errors.push(`${entryPath}.validFrom must be a valid date.`);
-          }
-
-          return {
-            validFrom: entry.validFrom,
-            totalPrice: entry.baseTotalPrice,
-            pricePerM2: entry.pricePerM2,
-          };
-        })
-        .sort((left, right) => Date.parse(right.validFrom) - Date.parse(left.validFrom));
-
-      if (priceHistory.length === 0) {
-        errors.push(`${unitPath}.priceHistory must contain at least one entry.`);
-      }
+  const priceHistory = unit.priceHistory.items
+    .map((entry, index) => {
+      const entryPath = `${path}.priceHistory[${index}]`;
+      errors.requireDate(`${entryPath}.validFrom`, entry.validFrom);
+      errors.requirePositive(`${entryPath}.pricePerM2`, entry.pricePerM2);
+      errors.requirePositive(`${entryPath}.baseTotalPrice`, entry.baseTotalPrice);
 
       return {
-        unitNumber: unit.unitNumber,
-        slug: unit.slug,
-        propertyType: unit.propertyType,
-        status: unit.status,
-        usableAreaM2: unit.usableAreaM2,
-        plotAreaM2: unit.plotAreaM2,
-        rooms: unit.rooms,
-        description: unit.description,
-        floorPlanUrl: unit.floorPlanFile?.url || undefined,
-        gallery: unitGallery,
-        coverImage: unitGallery[0],
-        currentPrice: priceHistory[0]!,
-        priceHistory,
+        validFrom: entry.validFrom,
+        totalPrice: entry.baseTotalPrice,
+        pricePerM2: entry.pricePerM2,
       };
-    });
-
-    return {
-      name: investment.name,
-      slug: investment.slug,
-      summary: investment.summary,
-      description: investment.description,
-      locationAddress: investment.locationAddress,
-      mapEmbedUrl: investment.mapEmbedUrl?.trim() || undefined,
-      mapLink: investment.mapLink?.trim() || undefined,
-      prospectusUrl: investment.prospectusFile?.url || undefined,
-      salesStatus: investment.salesStatus,
-      gallery,
-      coverImage: gallery[0],
-      units,
-    };
-  });
-
-  if (errors.length > 0) {
-    throw new Error(`Invalid ${label} content:\n- ${errors.join('\n- ')}`);
-  }
-
-  return investments;
-}
-
-function normalizeGallery(
-  gallery: CmsGalleryItem[],
-  path: string,
-  errors: string[],
-  requireAtLeastOneImage = true,
-) {
-  const urls = gallery
-    .map((item, index) => {
-      const entryPath = `${path}[${index}].image.url`;
-      const rawUrl = item?.image?.url;
-      validateRequiredString(errors, entryPath, rawUrl);
-      return typeof rawUrl === 'string' ? rawUrl.trim() : '';
     })
-    .filter(Boolean);
+    .sort((left, right) => Date.parse(right.validFrom) - Date.parse(left.validFrom));
 
-  if (requireAtLeastOneImage && urls.length === 0) {
-    errors.push(`${path} must contain at least one image.`);
+  if (priceHistory.length === 0) errors.add(`${path}.priceHistory must contain at least one entry.`);
+
+  return {
+    unitNumber: unit.unitNumber,
+    status: unit.status,
+    usableAreaM2: unit.usableAreaM2,
+    plotAreaM2: unit.plotAreaM2,
+    rooms: unit.rooms,
+    description: unit.description,
+    floorPlanUrl: unit.floorPlanFile?.url,
+    currentPrice: priceHistory[0],
+    priceHistory,
+  };
+}
+
+function optionalText(value: string | null): string | undefined {
+  return value?.trim() || undefined;
+}
+
+class ContentErrors {
+  readonly #messages: string[] = [];
+
+  add(message: string) {
+    this.#messages.push(message);
   }
 
-  return urls;
-}
-
-function normalizeHomepageImages(content: CmsHomepageContent) {
-  return [
-    content.homepageImage1?.url,
-    content.homepageImage2?.url,
-    content.homepageImage3?.url,
-    content.homepageImage4?.url,
-    content.homepageImage5?.url,
-  ].filter((value): value is string => typeof value === 'string' && value.length > 0);
-}
-
-function validateRequiredString(errors: string[], path: string, value: unknown) {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    errors.push(`${path} is required.`);
-  }
-}
-
-function validateRichTextDocument(errors: string[], path: string, value: BasehubRichTextDocument | null) {
-  if (!Array.isArray(value?.json?.content) || value.json.content.length === 0) {
-    errors.push(`${path} must contain rich text content.`);
-  }
-}
-
-function validatePositiveNumber(errors: string[], path: string, value: unknown) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-    errors.push(`${path} must be a positive number.`);
-  }
-}
-
-function isSalesStatus(value: string): value is SalesStatus {
-  return value === 'active' || value === 'ended';
-}
-
-function isUnitStatus(value: string): value is UnitStatus {
-  return value === 'available' || value === 'reserved' || value === 'sold';
-}
-
-function isPropertyType(value: string): value is PropertyType {
-  return (
-    value === 'dom jednorodzinny' ||
-    value === 'dom w zabudowie szeregowej' ||
-    value === 'lokal mieszkalny'
-  );
-}
-
-function debugLog(message: string, details?: Record<string, unknown>) {
-  if (import.meta.env.PROD) {
-    return;
+  requireText(path: string, value: string | null) {
+    if (!value?.trim()) this.add(`${path} is required.`);
   }
 
-  console.log('[content]', message, details ?? {});
-}
+  requirePositive(path: string, value: number | null) {
+    if (!value || value < 0) this.add(`${path} must be a positive number.`);
+  }
 
-function warnLog(message: string, details?: Record<string, unknown>) {
-  console.warn('[content]', message, details ?? {});
+  requireDate(path: string, value: string | null) {
+    if (Number.isNaN(Date.parse(value ?? ''))) this.add(`${path} must be a valid date.`);
+  }
+
+  requireOneOf(path: string, value: string, allowed: readonly string[]) {
+    if (!allowed.includes(value)) this.add(`${path} must be one of: ${allowed.join(', ')}.`);
+  }
+
+  requireUnique(path: string, values: string[]) {
+    if (new Set(values).size !== values.length) this.add(`${path} must be unique.`);
+  }
+
+  throwIfAny() {
+    if (this.#messages.length === 0) return;
+    throw new Error(`Invalid BaseHub content:\n- ${this.#messages.join('\n- ')}`);
+  }
 }

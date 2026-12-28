@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+const paths = {
+  'arrow-right': 'M17 8l4 4m0 0l-4 4m4-4H3',
+  'chevron-down': 'M6 9l6 6 6-6',
+  'chevron-left': 'M15 18l-6-6 6-6',
+  'chevron-right': 'M9 6l6 6-6 6',
+  close: 'M6 6l12 12M18 6L6 18',
+  external: 'M7 17L17 7M17 7H9M17 7v8',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  phone:
+    'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z',
+};
+
+interface Props extends HTMLAttributes<'svg'> {
+  name: keyof typeof paths;
+}
+
+const { name, 'stroke-width': strokeWidth = 2, ...attributes } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  {...attributes}
+>
+  <path d={paths[name]}></path>
+</svg>

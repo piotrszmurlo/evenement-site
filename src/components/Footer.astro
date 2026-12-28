@@ -1,30 +1,20 @@
 ---
 import { brand } from '../config/brand';
-import { client } from '../data/client';
+import { navigation } from '../config/navigation';
+import { getDeveloperContact } from '../lib/content';
+import { formatPhone, phoneHref } from '../lib/format';
 
+const { email, phone } = await getDeveloperContact();
 const year = new Date().getFullYear();
-
-const navCols = [
-  {
-    title: 'Nawigacja',
-    links: [
-      { label: 'Strona główna', href: '/' },
-      { label: 'Inwestycje',    href: '/inwestycje' },
-      { label: 'Kontakt',       href: '/kontakt' },
-    ],
-  },
-];
 ---
 
 <footer class="bg-dark text-surface/80" transition:persist>
   <div class="mx-auto max-w-site px-4 py-12 sm:px-6 lg:py-16">
     <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-
-      <!-- Brand -->
       <div class="sm:col-span-2 lg:col-span-1">
         <a href="/" class="inline-flex items-center" aria-label={brand.name}>
           <img
-            src="/logo.png"
+            src={brand.logoPath}
             alt={brand.name}
             width="148"
             height="44"
@@ -35,44 +25,40 @@ const navCols = [
         <p class="mt-3 max-w-xs text-sm leading-relaxed">
           {brand.tagline}
         </p>
-
       </div>
 
-      <!-- Nav columns -->
-      {navCols.map((col) => (
-        <div>
-          <h3 class="topper text-primary-fg">{col.title}</h3>
-          <ul class="mt-3 space-y-2">
-            {col.links.map(({ label, href }) => (
+      <div>
+        <h3 class="topper text-primary-fg">Nawigacja</h3>
+        <ul class="mt-3 space-y-2">
+          {
+            navigation.map(({ label, href }) => (
               <li>
                 <a href={href} class="text-sm transition-colors hover:text-primary-fg">
                   {label}
                 </a>
               </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+            ))
+          }
+        </ul>
+      </div>
 
-      <!-- Contact info -->
       <div>
         <h3 class="topper text-primary-fg">Kontakt</h3>
         <ul class="mt-3 space-y-2 text-sm">
           <li>
-            <a href={`tel:${client.phoneForTel}`} class="transition-colors hover:text-primary-fg">
-              {client.phoneFormatted}
+            <a href={phoneHref(phone)} class="transition-colors hover:text-primary-fg">
+              {formatPhone(phone)}
             </a>
           </li>
           <li>
-            <a href={`mailto:${client.email}`} class="transition-colors hover:text-primary-fg">
-              {client.email}
+            <a href={`mailto:${email}`} class="transition-colors hover:text-primary-fg">
+              {email}
             </a>
           </li>
         </ul>
       </div>
     </div>
 
-    <!-- Disclaimer & copyright -->
     <div class="mt-10 border-t border-surface/10 pt-6 text-center">
       <p class="mx-auto mb-6 max-w-4xl text-xs leading-relaxed text-surface/60">
         Przedstawione na stronie internetowej materiały graficzne tj. wizualizacje, animacje oraz modele budynku/budynków mają charakter poglądowy. Na etapie realizacji inwestycji nieznacznie mogą ulec zmianie wygląd budynku/budynków oraz zagospodarowanie terenu. Zmianie nie ulegną istotne cechy świadczenia oraz funkcjonalności budynku/budynków. Przedstawione materiały graficzne nie mogą być traktowane jako ostateczne projekty realizacyjne. Wiążące informacje dotyczące inwestycji, w tym standardu wykonania, zagospodarowania terenu oraz parametrów lokali znajdują się w dokumentacji projektowej, oraz w prospekcie informacyjnym. Zamieszczone na stronie internetowej informacje nie stanowią oferty handlowej, w szczególności oferty w rozumieniu art. 66 §1 kc.

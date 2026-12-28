@@ -1,16 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-/**
- * Performance / Web Vitals tests using the Navigation Timing API
- * and PerformanceObserver (LCP, CLS, FID approximation).
- *
- * Thresholds align with Google "Good" Core Web Vitals targets:
- *   LCP  < 2500 ms
- *   CLS  < 0.1
- *   TTFB < 800 ms
- *   FCP  < 1800 ms
- */
-
 const THRESHOLDS = {
   lcp: 2500,
   cls: 0.1,
@@ -18,6 +7,9 @@ const THRESHOLDS = {
   fcp: 1800,
   domInteractive: 3000,
 };
+
+const LATE_LAYOUT_SHIFT_WINDOW_MS = 1500;
+const BUFFERED_ENTRIES_FLUSH_MS = 500;
 
 test.describe('Performance / Speed Score', () => {
   test('TTFB and FCP are within budget', async ({ page }) => {
@@ -45,11 +37,10 @@ test.describe('Performance / Speed Score', () => {
   });
 
   test('LCP is within budget', async ({ page }) => {
-    // Collect LCP via PerformanceObserver before navigation
     await page.goto('/');
 
     const lcp = await page.evaluate(
-      () =>
+      (flushMs) =>
         new Promise<number>((resolve) => {
           let value = 0;
           const observer = new PerformanceObserver((list) => {
@@ -58,12 +49,12 @@ test.describe('Performance / Speed Score', () => {
             }
           });
           observer.observe({ type: 'largest-contentful-paint', buffered: true });
-          // Give the browser a tick to flush buffered entries
           setTimeout(() => {
             observer.disconnect();
             resolve(value);
-          }, 500);
+          }, flushMs);
         }),
+      BUFFERED_ENTRIES_FLUSH_MS,
     );
 
     console.log('LCP:', lcp.toFixed(0), 'ms');
@@ -72,16 +63,14 @@ test.describe('Performance / Speed Score', () => {
 
   test('CLS is within budget', async ({ page }) => {
     await page.goto('/');
-    // Wait for layout to stabilise
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(LATE_LAYOUT_SHIFT_WINDOW_MS);
 
     const cls = await page.evaluate(
-      () =>
+      (flushMs) =>
         new Promise<number>((resolve) => {
           let value = 0;
           const observer = new PerformanceObserver((list) => {
             for (const entry of list.getEntries()) {
-              // LayoutShift entries have a `value` property
               value += (entry as PerformanceEntry & { value: number }).value;
             }
           });
@@ -89,8 +78,9 @@ test.describe('Performance / Speed Score', () => {
           setTimeout(() => {
             observer.disconnect();
             resolve(value);
-          }, 200);
+          }, flushMs);
         }),
+      BUFFERED_ENTRIES_FLUSH_MS,
     );
 
     console.log('CLS:', cls.toFixed(4));
@@ -101,13 +91,12 @@ test.describe('Performance / Speed Score', () => {
     await page.goto('/');
 
     const renderBlockingCount = await page.evaluate(() => {
-      const resources = performance.getEntriesByType(
-        'resource',
-      ) as PerformanceResourceTiming[];
+      const resources = performance.getEntriesByType('resource') as (PerformanceResourceTiming & {
+        renderBlockingStatus: 'blocking' | 'non-blocking';
+      })[];
       return resources.filter(
         (r) =>
           r.renderBlockingStatus === 'blocking' &&
-          // Favicon requests are fine to ignore
           !r.name.includes('favicon'),
       ).length;
     });

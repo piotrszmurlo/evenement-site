@@ -1,404 +1,170 @@
 ---
-import { brand } from "../config/brand";
-import { client } from "../data/client";
-import PhoneIcon from "./PhoneIcon.astro";
+import Icon from './Icon.astro';
+import { brand } from '../config/brand';
+import { navigation } from '../config/navigation';
+import { getDeveloperContact } from '../lib/content';
+import { formatPhone, phoneHref } from '../lib/format';
 
 interface Props {
-  /** Transparent header over a dark full-bleed hero (homepage). */
-  overlay?: boolean;
+  overMedia: boolean;
 }
 
-const { overlay = false } = Astro.props;
+const { overMedia } = Astro.props;
+const { phone } = await getDeveloperContact();
 
-const nav = [
-  { label: "Strona główna", href: "/" },
-  { label: "Inwestycje", href: "/inwestycje" },
-  { label: "Kontakt", href: "/kontakt" },
-];
+const currentPath = `${Astro.url.pathname.replace(/\/$/, '')}/`;
+const links = navigation.map((link) => ({
+  ...link,
+  isCurrent: link.href === '/' ? currentPath === '/' : currentPath.startsWith(link.href),
+}));
 
-const currentPath = Astro.url.pathname;
+const phoneLinkClass =
+  'text-sm font-semibold text-text transition-colors hover:text-primary group-data-over-media/header:text-primary-fg/85 group-data-over-media/header:hover:text-primary-fg';
 ---
 
 <header
   class:list={[
-    "z-50 w-full transition-[background-color,border-color,backdrop-filter] duration-300",
-    overlay ? "fixed top-0 border-b border-transparent" : "sticky top-0 border-b border-border bg-background/95 backdrop-blur-sm",
+    'group/header top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-sm transition-[background-color,border-color,backdrop-filter] duration-300',
+    'data-over-media:border-transparent data-over-media:bg-transparent data-over-media:backdrop-blur-none',
+    overMedia ? 'fixed' : 'sticky',
   ]}
-  data-header-overlay={overlay ? "true" : undefined}
+  data-site-header
+  data-over-media={overMedia ? '' : undefined}
 >
-  <div
-    class="mx-auto flex max-w-site items-center justify-between px-4 py-3 sm:px-6"
-  >
-    <!-- Logo -->
+  <div class="mx-auto flex max-w-site items-center justify-between px-4 py-3 sm:px-6">
     <a
       href="/"
       class="inline-flex items-center transition-opacity hover:opacity-80"
       aria-label={brand.name}
     >
       <img
-        src="/logo.png"
+        src={brand.logoPath}
         alt={brand.name}
         width="136"
         height="40"
-        class:list={[
-          "h-9 w-auto transition-[filter] duration-300",
-          overlay && "brightness-0 invert",
-        ]}
-        data-overlay-logo={overlay ? "" : undefined}
+        class="h-9 w-auto transition-[filter] duration-300 group-data-over-media/header:brightness-0 group-data-over-media/header:invert"
         decoding="async"
       />
     </a>
 
-    <!-- Desktop nav -->
-    <nav
-      class="hidden items-center gap-1 lg:flex"
-      aria-label="Primary navigation"
-      data-overlay-nav={overlay ? "" : undefined}
-    >
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Główna nawigacja">
       {
-        nav.map(({ label, href }) => {
-          const isActive =
-            currentPath === href ||
-            (href !== "/" && currentPath.startsWith(href));
-          return (
-            <a
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              class:list={[
-                "relative px-3 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:bg-current after:transition-transform after:duration-300",
-                isActive ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100",
-                overlay
-                  ? isActive
-                    ? "text-primary-fg"
-                    : "text-primary-fg/75 hover:text-primary-fg"
-                  : isActive
-                    ? "text-primary"
-                    : "text-text-muted hover:text-text",
-              ]}
-            >
-              {label}
-            </a>
-          );
-        })
+        links.map(({ label, href, isCurrent }) => (
+          <a
+            href={href}
+            aria-current={isCurrent ? 'page' : undefined}
+            class:list={[
+              'relative px-3 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:bg-current after:transition-transform after:duration-300',
+              isCurrent
+                ? 'text-primary after:scale-x-100 group-data-over-media/header:text-primary-fg'
+                : 'text-text-muted after:scale-x-0 hover:text-text hover:after:scale-x-100 group-data-over-media/header:text-primary-fg/75 group-data-over-media/header:hover:text-primary-fg',
+            ]}
+          >
+            {label}
+          </a>
+        ))
       }
     </nav>
 
-    <!-- Desktop CTA + phone -->
-    <div
-      class="hidden items-center gap-4 lg:flex"
-    >
-      {
-        client.license && (
-          <span class="border border-border bg-surface px-3 py-1 text-xs font-medium text-text-muted">
-            {client.license}
-          </span>
-        )
-      }
-      <a
-        href={`tel:${client.phoneForTel}`}
-        class:list={[
-          "text-sm font-semibold transition-colors",
-          overlay
-            ? "text-primary-fg/85 hover:text-primary-fg"
-            : "text-text hover:text-primary",
-        ]}
-        data-overlay-phone={overlay ? "" : undefined}
-      >
-        {client.phoneFormatted}
-      </a>
-      <a
-        href="/kontakt"
-        class="btn-accent"
-      >
-        Kontakt
-      </a>
+    <div class="hidden items-center gap-4 lg:flex">
+      <a href={phoneHref(phone)} class={phoneLinkClass}>{formatPhone(phone)}</a>
+      <a href="/kontakt/" class="btn-accent">Kontakt</a>
     </div>
 
     <div class="flex items-center gap-1 lg:hidden">
       <a
-        href={`tel:${client.phoneForTel}`}
-        class:list={[
-          "inline-flex min-h-[44px] items-center whitespace-nowrap px-2 text-sm font-semibold transition-colors",
-          overlay
-            ? "text-primary-fg/85 hover:text-primary-fg"
-            : "text-text hover:text-primary",
-        ]}
-        data-overlay-phone={overlay ? "" : undefined}
+        href={phoneHref(phone)}
+        class:list={[phoneLinkClass, 'inline-flex min-h-[44px] items-center whitespace-nowrap px-2']}
       >
-        {client.phoneFormatted}
+        {formatPhone(phone)}
       </a>
       <button
-        id="menu-toggle"
         type="button"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        class:list={[
-          "inline-flex min-h-[44px] min-w-[44px] items-center justify-center",
-          overlay
-            ? "text-primary-fg hover:bg-primary-fg/10"
-            : "text-text-muted hover:bg-surface",
-        ]}
-        data-overlay-icon-button={overlay ? "" : undefined}
+        class="group/toggle inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-text-muted hover:bg-surface group-data-over-media/header:text-primary-fg group-data-over-media/header:hover:bg-primary-fg/10"
+        data-menu-toggle
       >
-        <span class="sr-only">Otwórz menu</span>
-        <svg
-          id="menu-icon-open"
-          class="size-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M4 6h16M4 12h16M4 18h16"></path>
-        </svg>
-        <svg
-          id="menu-icon-close"
-          class="hidden size-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M6 18L18 6M6 6l12 12"></path>
-        </svg>
+        <span class="sr-only">Menu</span>
+        <Icon name="menu" class="size-6 group-aria-expanded/toggle:hidden" />
+        <Icon name="close" class="hidden size-6 group-aria-expanded/toggle:block" />
       </button>
     </div>
   </div>
 
-  <!-- Mobile drawer -->
   <div
     id="mobile-menu"
-    class="hidden border-t border-border bg-background px-4 pb-6 pt-2 lg:hidden"
+    class="border-t border-border bg-background px-4 pb-6 pt-2 lg:hidden"
+    data-menu
+    hidden
   >
-    <nav class="flex flex-col gap-1" aria-label="Mobile navigation">
+    <nav class="flex flex-col gap-1" aria-label="Nawigacja mobilna">
       {
-        nav.map(({ label, href }) => {
-          const isActive =
-            currentPath === href ||
-            (href !== "/" && currentPath.startsWith(href));
-          return (
-            <a
-              href={href}
-              class:list={[
-                "border-l-2 px-3 py-3 text-base font-medium transition-colors",
-                isActive
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-transparent text-text-muted hover:text-text hover:bg-surface",
-              ]}
-            >
-              {label}
-            </a>
-          );
-        })
+        links.map(({ label, href, isCurrent }) => (
+          <a
+            href={href}
+            aria-current={isCurrent ? 'page' : undefined}
+            class:list={[
+              'border-l-2 px-3 py-3 text-base font-medium transition-colors',
+              isCurrent
+                ? 'border-primary bg-primary/10 text-primary'
+                : 'border-transparent text-text-muted hover:bg-surface hover:text-text',
+            ]}
+          >
+            {label}
+          </a>
+        ))
       }
     </nav>
 
     <div class="mt-4 flex flex-col gap-3 border-t border-border pt-4">
       <a
-        href={`tel:${client.phoneForTel}`}
+        href={phoneHref(phone)}
         class="flex items-center gap-2 px-3 py-2 text-base font-semibold text-text"
       >
-        <PhoneIcon class="size-5 text-primary" />
-        {client.phoneFormatted}
+        <Icon name="phone" class="size-5 text-primary" />
+        {formatPhone(phone)}
       </a>
-      <a
-        href="/kontakt"
-        class="btn-accent w-full"
-      >
-        Kontakt
-      </a>
-      {
-        client.license && (
-          <p class="px-3 pt-1 text-xs text-text-muted">{client.license}</p>
-        )
-      }
+      <a href="/kontakt/" class="btn-accent w-full">Kontakt</a>
     </div>
   </div>
 </header>
 
 <script>
-  const initHeaderMenu = () => {
-    const headerEl = document.querySelector("header");
-    const btnEl = document.getElementById("menu-toggle");
-    const menuEl = document.getElementById("mobile-menu");
-    const iconOpenEl = document.getElementById("menu-icon-open");
-    const iconCloseEl = document.getElementById("menu-icon-close");
+  import { onEachPage } from '../scripts/on-each-page';
 
-    if (!headerEl || !btnEl || !menuEl || !iconOpenEl || !iconCloseEl) return;
+  const SOLID_AFTER_SCROLL_PX = 24;
 
-    const header = /** @type {HTMLElement} */ (headerEl);
-    const btn = /** @type {HTMLButtonElement} */ (btnEl);
-    const menu = /** @type {HTMLElement} */ (menuEl);
-    const iconOpen = /** @type {HTMLElement} */ (iconOpenEl);
-    const iconClose = /** @type {HTMLElement} */ (iconCloseEl);
-    const isOverlay = header.dataset.headerOverlay === "true";
-    const logo = header.querySelector("[data-overlay-logo]");
+  onEachPage((signal) => {
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const menu = header?.querySelector<HTMLElement>('[data-menu]');
+    if (!header || !toggle || !menu) return;
 
-    const setClasses = (el, on, off) => {
-      el.classList.remove(...off);
-      el.classList.add(...on);
-    };
-    const underlineOn = ["after:scale-x-100"];
-    const underlineOff = ["after:scale-x-0", "hover:after:scale-x-100"];
-    const activeDesktop = ["text-primary", ...underlineOn];
-    const inactiveDesktop = ["text-text-muted", "hover:text-text", ...underlineOff];
-    const activeMobile = ["border-primary", "bg-primary/10", "text-primary"];
-    const inactiveMobile = [
-      "border-transparent",
-      "text-text-muted",
-      "hover:text-text",
-      "hover:bg-surface",
-    ];
+    const floatsOverMedia = header.hasAttribute('data-over-media');
 
-    const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
-
-    const setOverlaySolid = (solid) => {
-      if (!isOverlay) return;
-
-      header.classList.toggle("border-border", solid);
-      header.classList.toggle("border-transparent", !solid);
-      header.classList.toggle("bg-background/95", solid);
-      header.classList.toggle("backdrop-blur-sm", solid);
-
-      if (logo) {
-        logo.classList.toggle("brightness-0", !solid);
-        logo.classList.toggle("invert", !solid);
-      }
-
-      const navLinks = header.querySelectorAll(
-        'nav[aria-label="Primary navigation"] a',
-      );
-      navLinks.forEach((link) => {
-        const isActive = link.getAttribute("aria-current") === "page";
-        link.classList.remove(
-          "text-primary-fg",
-          "text-primary-fg/75",
-          "hover:text-primary-fg",
-          "text-primary",
-          "text-text-muted",
-          "hover:text-text",
-          ...underlineOn,
-          ...underlineOff,
-        );
-        link.classList.add(...(isActive ? underlineOn : underlineOff));
-        if (solid) {
-          link.classList.add(
-            ...(isActive ? ["text-primary"] : ["text-text-muted", "hover:text-text"]),
-          );
-        } else {
-          link.classList.add(
-            ...(isActive
-              ? ["text-primary-fg"]
-              : ["text-primary-fg/75", "hover:text-primary-fg"]),
-          );
-        }
-      });
-
-      header.querySelectorAll("[data-overlay-phone]").forEach((phone) => {
-        const onSolid = ["text-text", "hover:text-primary"];
-        const onMedia = ["text-primary-fg/85", "hover:text-primary-fg"];
-        setClasses(phone, solid ? onSolid : onMedia, solid ? onMedia : onSolid);
-      });
-
-      header.querySelectorAll("[data-overlay-icon-button]").forEach((iconButton) => {
-        const onSolid = ["text-text-muted", "hover:bg-surface"];
-        const onMedia = ["text-primary-fg", "hover:bg-primary-fg/10"];
-        setClasses(iconButton, solid ? onSolid : onMedia, solid ? onMedia : onSolid);
-      });
+    const syncBackground = () => {
+      const isSolid = !menu.hidden || window.scrollY > SOLID_AFTER_SCROLL_PX;
+      header.toggleAttribute('data-over-media', floatsOverMedia && !isSolid);
     };
 
-    const syncOverlayFromScroll = () => {
-      if (!isOverlay) return;
-      const menuOpen = btn.getAttribute("aria-expanded") === "true";
-      setOverlaySolid(menuOpen || window.scrollY > 24);
+    const setMenuOpen = (open: boolean) => {
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      syncBackground();
     };
 
-    const setMenuOpen = (nextOpen) => {
-      if (isDesktop()) nextOpen = false;
-      btn.setAttribute("aria-expanded", String(nextOpen));
-      menu.classList.toggle("hidden", !nextOpen);
-      iconOpen.classList.toggle("hidden", nextOpen);
-      iconClose.classList.toggle("hidden", !nextOpen);
-      if (isOverlay) {
-        setOverlaySolid(nextOpen || window.scrollY > 24);
-      }
-    };
+    toggle.addEventListener('click', () =>
+      setMenuOpen(toggle.getAttribute('aria-expanded') === 'false'),
+    );
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
+    });
+    window
+      .matchMedia('(min-width: 1024px)')
+      .addEventListener('change', () => setMenuOpen(false), { signal });
+    window.addEventListener('scroll', syncBackground, { passive: true, signal });
 
-    const syncActiveLinks = () => {
-      const path = window.location.pathname;
-      const desktopLinks = header.querySelectorAll(
-        'nav[aria-label="Primary navigation"] a',
-      );
-      const mobileLinks = header.querySelectorAll("#mobile-menu nav a");
-
-      desktopLinks.forEach((link) => {
-        const href = link.getAttribute("href") || "";
-        const isActive =
-          href === path || (href !== "/" && path.startsWith(href));
-        if (isActive) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      });
-
-      mobileLinks.forEach((link) => {
-        const href = link.getAttribute("href") || "";
-        const isActive =
-          href === path || (href !== "/" && path.startsWith(href));
-        if (isActive) setClasses(link, activeMobile, inactiveMobile);
-        else setClasses(link, inactiveMobile, activeMobile);
-        if (isActive) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      });
-
-      if (isOverlay) syncOverlayFromScroll();
-      else {
-        desktopLinks.forEach((link) => {
-          const isActive = link.getAttribute("aria-current") === "page";
-          if (isActive) setClasses(link, activeDesktop, inactiveDesktop);
-          else setClasses(link, inactiveDesktop, activeDesktop);
-        });
-      }
-    };
-
-    if (header.dataset.menuInit !== "true") {
-      header.dataset.menuInit = "true";
-
-      btn.addEventListener("click", () => {
-        if (isDesktop()) return;
-        const isOpen = btn.getAttribute("aria-expanded") === "true";
-        setMenuOpen(!isOpen);
-      });
-
-      menu.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        if (target.closest("a[href]")) setMenuOpen(false);
-      });
-
-      document.addEventListener("astro:before-preparation", () =>
-        setMenuOpen(false),
-      );
-      document.addEventListener("astro:after-swap", () => {
-        setMenuOpen(false);
-        syncActiveLinks();
-      });
-
-      window.addEventListener("resize", () => setMenuOpen(false));
-      window.addEventListener("scroll", syncOverlayFromScroll, { passive: true });
-    }
-
-    setMenuOpen(false);
-    syncActiveLinks();
-    syncOverlayFromScroll();
-  };
-
-  initHeaderMenu();
-  document.addEventListener("astro:page-load", initHeaderMenu);
+    syncBackground();
+  });
 </script>

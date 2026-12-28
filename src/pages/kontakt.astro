@@ -1,9 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
 import { brand } from "../config/brand";
 import { getDeveloperContact, getInvestments } from "../lib/content";
+import { formatNip, formatPhone, phoneHref } from "../lib/format";
 
 const contact = await getDeveloperContact();
 const openUnitNumbers = (await getInvestments())
@@ -16,14 +15,12 @@ const openUnitNumbers = (await getInvestments())
   title={`Kontakt – deweloper Krupniki, Białystok | ${brand.name}`}
   description={`Zadzwoń do ${brand.name}. Telefon, e-mail i dane dewelopera.`}
 >
-  <Header slot="header" />
-
   <section
     class="bg-dark text-primary-fg"
     aria-labelledby="kontakt-heading"
   >
     <div class="mx-auto max-w-site px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20">
-      <div class="kontakt-rise space-y-8">
+      <div class="animate-rise space-y-8 motion-reduce:animate-none">
         <div class="max-w-2xl space-y-8">
           <h1
             id="kontakt-heading"
@@ -58,10 +55,10 @@ const openUnitNumbers = (await getInvestments())
           </div>
 
           <a
-            href={`tel:${contact.phoneHref}`}
+            href={phoneHref(contact.phone)}
             class="btn-accent"
           >
-            {contact.phoneFormatted}
+            {formatPhone(contact.phone)}
           </a>
 
           <a
@@ -102,15 +99,9 @@ const openUnitNumbers = (await getInvestments())
             Siedziba
           </p>
           <p class="mt-2 text-base text-text">
-            {contact.registeredAddress.lineOne}
-            {
-              contact.registeredAddress.lineTwo && (
-                <>
-                  <br />
-                  {contact.registeredAddress.lineTwo}
-                </>
-              )
-            }
+            {contact.registeredAddress.street}
+            <br />
+            {contact.registeredAddress.city}
           </p>
         </div>
 
@@ -122,7 +113,7 @@ const openUnitNumbers = (await getInvestments())
                   NIP
                 </dt>
                 <dd class="mt-2 text-base text-text">
-                  {contact.nipFormatted ?? contact.nip}
+                  {formatNip(contact.nip)}
                 </dd>
               </div>
             )
@@ -141,14 +132,13 @@ const openUnitNumbers = (await getInvestments())
       </div>
     </div>
   </section>
-
-  <Footer slot="footer" />
 </BaseLayout>
 
 <script>
+  import { onEachPage } from "../scripts/on-each-page";
   import { UNIT_INQUIRY_PARAM, unitInquiryMailto } from "../lib/unit-inquiry";
 
-  const showUnitInquiry = () => {
+  onEachPage(() => {
     const notice = document.querySelector<HTMLElement>("[data-unit-inquiry]");
     const number = document.querySelector<HTMLElement>("[data-unit-inquiry-number]");
     const emailLink = document.querySelector<HTMLAnchorElement>("[data-unit-inquiry-email]");
@@ -161,30 +151,5 @@ const openUnitNumbers = (await getInvestments())
     number.textContent = requestedUnit;
     notice.hidden = false;
     emailLink.href = unitInquiryMailto(emailLink.dataset.unitInquiryEmail ?? "", requestedUnit);
-  };
-
-  document.addEventListener("astro:page-load", showUnitInquiry);
+  });
 </script>
-
-<style>
-  @keyframes kontakt-rise {
-    from {
-      opacity: 0;
-      transform: translateY(1rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .kontakt-rise {
-    animation: kontakt-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .kontakt-rise {
-      animation: none;
-    }
-  }
-</style>

@@ -1,11 +1,10 @@
 import { brand } from '../config/brand';
 import type { Investment } from './content';
-import { cmsImage } from './cms-image';
+import { cmsImage, SOCIAL_IMAGE_FORMAT } from './cms-image';
 
 const MENTIONS_BIALYSTOK = /bia[łl](y|ego|ym)stok/i;
 const MENTIONS_KRUPNIKI = /krupnik/i;
 
-/** Document title / og:title - keeps H1 as clean CMS `name`. */
 export function investmentSeoTitle(investment: Investment): string {
   const locationCue = locationSeoCue(investment);
   return locationCue
@@ -13,25 +12,10 @@ export function investmentSeoTitle(investment: Investment): string {
     : `${investment.name} | ${brand.name}`;
 }
 
-/**
- * Meta description. Prefers CMS `summary` when it already mentions Białystok;
- * otherwise appends a short location cue so ranking works before the CMS edit.
- */
 export function investmentSeoDescription(investment: Investment): string {
   const summary = investment.summary.trim();
-  if (MENTIONS_BIALYSTOK.test(summary)) return summary;
-
-  const location = investment.locationAddress.trim();
-  if (MENTIONS_BIALYSTOK.test(location)) {
-    return summary
-      ? `${ensureSentence(summary)} Lokalizacja: ${location}.`
-      : `${investment.name} – ${location}.`;
-  }
-
-  const cue = metaLocationCue(investment);
-  if (!cue) return summary || investment.name;
-  if (!summary) return `${investment.name}. ${cue}`;
-  return `${ensureSentence(summary)} ${cue}`;
+  const location = MENTIONS_BIALYSTOK.test(summary) ? undefined : locationSentence(investment);
+  return location ? `${ensureSentence(summary)} ${location}` : summary;
 }
 
 export function investmentImageAlt(investment: Investment, detail?: string): string {
@@ -43,15 +27,10 @@ export function investmentImageAlt(investment: Investment, detail?: string): str
 export function buildInvestmentJsonLd(
   investment: Investment,
   pageUrl: string,
-  siteUrl: string,
+  siteUrl: URL,
 ): Record<string, unknown>[] {
   const description = investmentSeoDescription(investment);
-  const images = [
-    investment.coverImage,
-    ...investment.gallery.filter((url) => url !== investment.coverImage),
-  ]
-    .filter((url): url is string => Boolean(url))
-    .map((url) => cmsImage(url, 1600, { format: 'jpeg', quality: 80 }));
+  const images = investment.gallery.map((url) => cmsImage(url, 1600, SOCIAL_IMAGE_FORMAT));
 
   const inKrupniki = MENTIONS_KRUPNIKI.test(investment.locationAddress);
   const address: Record<string, unknown> = {
@@ -91,7 +70,7 @@ export function buildInvestmentJsonLd(
         '@type': 'ListItem',
         position: 1,
         name: 'Strona główna',
-        item: siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`,
+        item: siteUrl.href,
       },
       {
         '@type': 'ListItem',
@@ -111,7 +90,6 @@ export function buildInvestmentJsonLd(
   return [residence, breadcrumb];
 }
 
-/** Visible map blurb - only when CMS location points at Krupniki. */
 export function investmentLocationIntro(investment: Investment): string {
   if (MENTIONS_KRUPNIKI.test(investment.locationAddress)) {
     return `${investment.name} w Krupnikach koło Białegostoku – tereny zielone i spokojne sąsiedztwo.`;
@@ -129,21 +107,16 @@ function locationSeoCue(investment: Investment): string | null {
   return null;
 }
 
-function metaLocationCue(investment: Investment): string | null {
-  if (MENTIONS_KRUPNIKI.test(investment.locationAddress)) {
-    return 'Inwestycja w Krupnikach koło Białegostoku.';
-  }
-  if (MENTIONS_BIALYSTOK.test(investment.locationAddress)) {
-    return 'Inwestycja w okolicy Białegostoku.';
-  }
-  return null;
+function locationSentence({ locationAddress }: Investment): string | undefined {
+  if (MENTIONS_BIALYSTOK.test(locationAddress)) return `Lokalizacja: ${locationAddress.trim()}.`;
+  if (MENTIONS_KRUPNIKI.test(locationAddress)) return 'Inwestycja w Krupnikach koło Białegostoku.';
+  return undefined;
 }
 
 function ensureSentence(text: string): string {
   return /[.!?…]$/.test(text) ? text : `${text}.`;
 }
 
-/** Lowercase only the leading word so place names keep their capitals. */
 function lowercaseFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }

@@ -8,27 +8,16 @@
   }
 
   body {
-    font-family: var(--font-body);
-    color: var(--color-text);
-    transition: background-color 0.3s;
+    @apply font-body text-text;
+  }
+
+  body:has(dialog[open]) {
+    overflow: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
+    @apply font-heading text-text;
     line-height: 1.2;
-    color: var(--color-text);
-  }
-
-  .dark body,
-  body.dark-mode {
-    background-color: var(--color-dark);
-    color: var(--color-surface);
-  }
-
-  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6,
-  body.dark-mode h1, body.dark-mode h2, body.dark-mode h3,
-  body.dark-mode h4, body.dark-mode h5, body.dark-mode h6 {
-    color: var(--color-surface);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -39,30 +28,26 @@
       scroll-behavior: auto !important;
     }
   }
-
-  /* Closed gallery dialog must never intercept clicks (Safari / custom dialog CSS edge cases). */
-  dialog[data-gallery-viewer]:not([open]) {
-    display: none !important;
-    pointer-events: none !important;
-  }
 }
 
 @layer components {
-  /* Solid CTA - one recipe site-wide (accent or primary). */
+  .btn-accent,
+  .btn-primary {
+    @apply inline-flex min-h-[48px] items-center justify-center px-7 py-3 text-sm font-semibold tracking-wide transition-[transform,opacity] duration-300 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98];
+  }
+
   .btn-accent {
-    @apply inline-flex min-h-[48px] items-center justify-center bg-accent px-7 py-3 text-sm font-semibold tracking-wide text-accent-fg transition-[transform,opacity] duration-300 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98];
+    @apply bg-accent text-accent-fg focus-visible:outline-accent;
   }
 
   .btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center bg-primary px-7 py-3 text-sm font-semibold tracking-wide text-primary-fg transition-[transform,opacity] duration-300 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98];
+    @apply bg-primary text-primary-fg focus-visible:outline-primary;
   }
 
-  /* Section / field label - matches investment toppers. */
   .topper {
     @apply text-topper font-semibold tracking-[0.18em];
   }
 
-  /* Soft dark halo so toppers stay readable on photo heroes. */
   .topper-on-media {
     @apply font-bold;
     text-shadow:

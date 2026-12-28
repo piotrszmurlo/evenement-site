@@ -86,7 +86,6 @@ const currentPath = Astro.url.pathname;
     <!-- Desktop CTA + phone -->
     <div
       class="hidden items-center gap-4 lg:flex"
-      data-overlay-actions={overlay ? "" : undefined}
     >
       {
         client.license && (
@@ -103,6 +102,7 @@ const currentPath = Astro.url.pathname;
             ? "text-primary-fg/85 hover:text-primary-fg"
             : "text-text hover:text-primary",
         ]}
+        data-overlay-phone={overlay ? "" : undefined}
       >
         {client.phoneFormatted}
       </a>
@@ -117,16 +117,15 @@ const currentPath = Astro.url.pathname;
     <div class="flex items-center gap-1 lg:hidden">
       <a
         href={`tel:${client.phoneForTel}`}
-        aria-label={`Zadzwoń: ${client.phoneFormatted}`}
         class:list={[
-          "inline-flex min-h-[44px] min-w-[44px] items-center justify-center",
+          "inline-flex min-h-[44px] items-center whitespace-nowrap px-2 text-sm font-semibold transition-colors",
           overlay
-            ? "text-primary-fg hover:bg-primary-fg/10"
-            : "text-text-muted hover:bg-surface",
+            ? "text-primary-fg/85 hover:text-primary-fg"
+            : "text-text hover:text-primary",
         ]}
-        data-overlay-icon-button={overlay ? "" : undefined}
+        data-overlay-phone={overlay ? "" : undefined}
       >
-        <PhoneIcon class="size-6" />
+        {client.phoneFormatted}
       </a>
       <button
         id="menu-toggle"
@@ -303,20 +302,11 @@ const currentPath = Astro.url.pathname;
         }
       });
 
-      const phone = header.querySelector("[data-overlay-actions] a[href^='tel:']");
-      if (phone) {
-        phone.classList.remove(
-          "text-primary-fg/85",
-          "hover:text-primary-fg",
-          "text-text",
-          "hover:text-primary",
-        );
-        if (solid) {
-          phone.classList.add("text-text", "hover:text-primary");
-        } else {
-          phone.classList.add("text-primary-fg/85", "hover:text-primary-fg");
-        }
-      }
+      header.querySelectorAll("[data-overlay-phone]").forEach((phone) => {
+        const onSolid = ["text-text", "hover:text-primary"];
+        const onMedia = ["text-primary-fg/85", "hover:text-primary-fg"];
+        setClasses(phone, solid ? onSolid : onMedia, solid ? onMedia : onSolid);
+      });
 
       header.querySelectorAll("[data-overlay-icon-button]").forEach((iconButton) => {
         const onSolid = ["text-text-muted", "hover:bg-surface"];

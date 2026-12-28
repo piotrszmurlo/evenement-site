@@ -41,3 +41,7 @@ export function hasEstateModel({ slug, units }: Investment): boolean {
 export function floorOfRoom(roomId: string): Floor {
   return roomId.startsWith('0') ? 'ground' : 'upper';
 }
+
+export function housePageHref(investmentSlug: string, unitNumber: string): string {
+  return `/inwestycje/${investmentSlug}/${unitNumber.toLowerCase()}/`;
+}

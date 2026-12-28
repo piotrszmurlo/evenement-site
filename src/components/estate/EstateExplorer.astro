@@ -1,14 +1,12 @@
 ---
-import { getImage } from 'astro:assets';
 import type { Investment } from '../../lib/content';
-import { findHouse } from '../../lib/estate/houses';
+import { findHouse, housePageHref } from '../../lib/estate/houses';
 import { formatPln } from '../../lib/format';
 import { UNIT_STATUS_BADGES } from '../../lib/unit-status';
 import posterLandscape from '../../assets/estate/poster-landscape.webp';
 import posterPortrait from '../../assets/estate/poster-portrait.webp';
-import Icon from '../Icon.astro';
+import EstateStage from './EstateStage.astro';
 import HousePanel from './HousePanel.astro';
-import '../../styles/estate.css';
 
 interface Props {
   investment: Investment;
@@ -16,70 +14,16 @@ interface Props {
 
 const { investment } = Astro.props;
 const { units } = investment;
-const [landscape, portrait] = await Promise.all([
-  getImage({ src: posterLandscape, width: posterLandscape.width }),
-  getImage({ src: posterPortrait, width: posterPortrait.width }),
-]);
-const views = [
-  { view: 'street', label: 'Od ulicy' },
-  { view: 'garden', label: 'Od ogrodu' },
-  { view: 'ground', label: 'Parter', needsHouse: true },
-  { view: 'upper', label: 'Piętro', needsHouse: true },
-];
 ---
 
-<section class="estate-explorer" aria-label="Makieta osiedla" data-estate-explorer data-state="idle">
-  <div class="estate-stage">
-    <div class="absolute inset-0 overflow-hidden bg-surface" data-estate-canvas>
-      <picture>
-        <source media="(max-width: 1023px)" srcset={portrait.src} />
-        <img
-          src={landscape.src}
-          width={landscape.attributes.width}
-          height={landscape.attributes.height}
-          alt="Makieta sześciu domów osiedla, widok od ulicy"
-          class="estate-poster absolute inset-0 h-full w-full object-cover"
-          fetchpriority="high"
-        />
-      </picture>
-    </div>
-
-    <p class="estate-notice" role="status" data-estate-notice>
-      <span data-notice-for="loading">Wczytuję model 3D…</span>
-      <span data-notice-for="failed">Model 3D nie działa w tej przeglądarce. Ceny i rzuty domów są w opisie.</span>
-      <span data-notice-for="room">Przeciągnij, żeby się rozejrzeć</span>
-    </p>
-
-    <button type="button" class="estate-start btn-accent" data-start-model>Włącz model 3D</button>
-
-    <div class="estate-toolbar" data-estate-toolbar>
-      <div class="flex" role="group" aria-label="Widok" data-view-switch>
-        {views.map(({ view, label, needsHouse }) => (
-          <button type="button" class="estate-tool" data-view={view} data-needs-house={needsHouse} hidden={needsHouse}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div class="flex items-center" data-room-bar hidden>
-        <button type="button" class="estate-tool gap-1 bg-primary text-primary-fg" data-leave-room>
-          <Icon name="chevron-left" class="size-4" />
-          <span data-floor-name></span>
-        </button>
-        <span class="estate-room-name" data-room-title aria-live="polite"></span>
-        <button type="button" class="estate-tool" data-step-room="-1" aria-label="Poprzednie pomieszczenie">
-          <Icon name="chevron-left" class="size-5" />
-        </button>
-        <button type="button" class="estate-tool" data-step-room="1" aria-label="Następne pomieszczenie">
-          <Icon name="chevron-right" class="size-5" />
-        </button>
-      </div>
-    </div>
-
-    <div class="estate-zoom" data-estate-zoom>
-      <button type="button" class="estate-tool" data-zoom="0.75" aria-label="Przybliż">+</button>
-      <button type="button" class="estate-tool" data-zoom="1.33" aria-label="Oddal">−</button>
-    </div>
-  </div>
+<section class="estate-view estate-explorer" aria-label="Makieta osiedla" data-estate-explorer data-state="idle">
+  <EstateStage
+    poster={{
+      landscape: posterLandscape,
+      portrait: posterPortrait,
+      alt: 'Makieta sześciu domów osiedla, widok od ulicy',
+    }}
+  />
 
   <div class="estate-panel" data-estate-panel>
     <div class="flex flex-col gap-5" data-house-list>
@@ -127,7 +71,13 @@ const views = [
       </div>
     </div>
 
-    {units.map((unit) => <HousePanel unit={unit} house={findHouse(unit.unitNumber)!} />)}
+    {units.map((unit) => (
+      <HousePanel
+        unit={unit}
+        house={findHouse(unit.unitNumber)!}
+        pageHref={housePageHref(investment.slug, unit.unitNumber)}
+      />
+    ))}
   </div>
 </section>
 

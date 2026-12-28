@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import type { Investment } from '../../lib/content';
+import { housePageHref } from '../../lib/estate/houses';
 import { localSlide } from '../../lib/gallery';
 import entrance from '../../assets/estate/renders/1-entrance.webp';
 import gardens from '../../assets/estate/renders/2-gardens.webp';
@@ -69,7 +70,7 @@ const documents = [
 
 <div class="mx-auto max-w-site space-y-16 px-4 pt-4 pb-section *:scroll-mt-20 sm:space-y-20 sm:px-6">
   <div id="domy" class="[&>div]:border-t-0">
-    <UnitAvailabilityTable units={units} explorable />
+    <UnitAvailabilityTable units={units} pageHref={(unitNumber) => housePageHref(investment.slug, unitNumber)} />
   </div>
 
   <div id="wizualizacje">

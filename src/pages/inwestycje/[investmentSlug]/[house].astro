@@ -1,0 +1,179 @@
+---
+import CTA from '../../../components/CTA.astro';
+import EstateStage from '../../../components/estate/EstateStage.astro';
+import FloorPanel from '../../../components/estate/FloorPanel.astro';
+import HouseFacts from '../../../components/estate/HouseFacts.astro';
+import Icon from '../../../components/Icon.astro';
+import { brand } from '../../../config/brand';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getInvestments } from '../../../lib/content';
+import { FLOOR_LABELS } from '../../../lib/estate/floor-plan';
+import { findHouse, hasEstateModel, housePageHref } from '../../../lib/estate/houses';
+import { formatAreaM2, formatPln } from '../../../lib/format';
+import { unitInquiryHref } from '../../../lib/unit-inquiry';
+import { UNIT_STATUS_BADGES } from '../../../lib/unit-status';
+import cornerLandscape from '../../../assets/estate/walk-corner-landscape.webp';
+import cornerPortrait from '../../../assets/estate/walk-corner-portrait.webp';
+import middleLandscape from '../../../assets/estate/walk-middle-landscape.webp';
+import middlePortrait from '../../../assets/estate/walk-middle-portrait.webp';
+
+export async function getStaticPaths() {
+  const investments = await getInvestments();
+  return investments.filter(hasEstateModel).flatMap((investment) =>
+    investment.units.map((unit) => ({
+      params: { investmentSlug: investment.slug, house: unit.unitNumber.toLowerCase() },
+      props: { investment, unit },
+    })),
+  );
+}
+
+const { investment, unit } = Astro.props;
+const { unitNumber } = unit;
+const house = findHouse(unitNumber)!;
+const status = UNIT_STATUS_BADGES[unit.status];
+const estateHref = `/inwestycje/${investment.slug}/`;
+const posters = {
+  corner: { landscape: cornerLandscape, portrait: cornerPortrait },
+  middle: { landscape: middleLandscape, portrait: middlePortrait },
+};
+const price = formatPln(unit.currentPrice.totalPrice);
+---
+
+<BaseLayout
+  title={`Dom ${unitNumber}, ${investment.name} | ${brand.name}`}
+  description={`Spacer 3D i rzuty domu ${unitNumber} w Krupnikach koło Białegostoku: ${formatAreaM2(unit.usableAreaM2)} m², działka ${unit.plotAreaM2} m², ${price}.`}
+>
+  <div class="mx-auto max-w-site px-4 pt-3 pb-section sm:px-6 sm:pt-5">
+    <nav class="flex flex-wrap items-center justify-between gap-x-6" aria-label="Domy">
+      <a
+        href={`${estateHref}#${unitNumber.toLowerCase()}`}
+        class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text-muted transition-colors hover:text-text"
+      >
+        <Icon name="chevron-left" class="size-4" />
+        {investment.name}
+      </a>
+      <ul class="-mx-2 flex">
+        {investment.units.map((other) => (
+          <li>
+            <a
+              href={housePageHref(investment.slug, other.unitNumber)}
+              aria-current={other === unit ? 'page' : undefined}
+              class="inline-flex min-h-[44px] items-center border-b-2 border-transparent px-2.5 font-semibold text-text-muted transition-colors hover:text-text aria-[current]:border-accent aria-[current]:text-text sm:px-3.5"
+              data-house-link={other.unitNumber}
+            >
+              {other.unitNumber}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <header class="mt-3 mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div>
+        <h1 class="font-heading text-h2 font-semibold tracking-tight">Dom {unitNumber}</h1>
+        <p class="mt-1 text-text-muted">
+          <span class="inline-block first-letter:uppercase">{unit.description}</span>,
+          <span class:list={['font-semibold', status.class]}>{status.label.toLowerCase()}</span>
+        </p>
+      </div>
+      <div class="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:w-auto">
+        <p class="font-heading text-2xl font-semibold tracking-tight tabular-nums">
+          {price}
+          <span class="block font-body text-base font-normal tracking-normal text-text-muted">
+            {formatPln(unit.currentPrice.pricePerM2)}/m²
+          </span>
+        </p>
+        {unit.status !== 'sold' && (
+          <a href={unitInquiryHref(unitNumber)} class="btn-accent" data-astro-prefetch="hover">
+            Zapytaj o {unitNumber}
+          </a>
+        )}
+      </div>
+    </header>
+
+    <section
+      class="estate-view estate-walk -mx-4 sm:mx-0"
+      aria-label={`Spacer po domu ${unitNumber}`}
+      data-house-walk={unitNumber}
+      data-state="idle"
+    >
+      <EstateStage
+        poster={{
+          ...posters[house.kind],
+          alt: `Salon z kuchnią w domu ${unitNumber}, przykładowa aranżacja`,
+          mirrored: house.mirrored,
+        }}
+      />
+      <div class="bg-surface p-4 lg:p-5">
+        <div class="mb-4 grid grid-cols-2 bg-background" role="group" aria-label="Kondygnacja" data-view-switch>
+          <button type="button" class="estate-tool" data-view="ground">{FLOOR_LABELS.ground}</button>
+          <button type="button" class="estate-tool" data-view="upper">{FLOOR_LABELS.upper}</button>
+        </div>
+        <FloorPanel house={house} floor="ground" hidden={false} />
+        <FloorPanel house={house} floor="upper" hidden />
+      </div>
+    </section>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <section>
+        <h2 class="mb-4 font-heading text-h3 font-semibold tracking-tight">Dom {unitNumber} w liczbach</h2>
+        <HouseFacts unit={unit} house={house} />
+        <p class="mt-4 text-sm leading-relaxed text-text-muted">
+          Dom sprzedajemy w stanie deweloperskim. Meble i wykończenie wnętrz pokazują przykładową aranżację.
+        </p>
+        {unit.floorPlanUrl && (
+          <a
+            href={unit.floorPlanUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold transition-colors hover:text-accent"
+          >
+            Rzuty z wymiarami (PDF)
+            <Icon name="external" class="size-3.5" />
+          </a>
+        )}
+      </section>
+
+      <section>
+        <h2 class="mb-4 font-heading text-h3 font-semibold tracking-tight">Porównaj domy</h2>
+        <table class="w-full text-left tabular-nums">
+          <thead class="text-sm text-text-muted">
+            <tr class="border-b border-border *:py-2 *:font-normal">
+              <th scope="col">Dom</th>
+              <th scope="col" class="hidden sm:table-cell">Powierzchnia</th>
+              <th scope="col">Działka</th>
+              <th scope="col" class="text-right">Cena</th>
+            </tr>
+          </thead>
+          <tbody>
+            {investment.units.map((other) => (
+              <tr class:list={['border-b border-border', other === unit && 'bg-surface']}>
+                <th scope="row" class="font-semibold">
+                  <a
+                    href={housePageHref(investment.slug, other.unitNumber)}
+                    class="inline-flex min-h-[48px] items-center gap-3 px-1 transition-colors hover:text-accent"
+                  >
+                    {other.unitNumber}
+                    <span class="text-sm font-normal text-text-muted">{other.description.toLowerCase()}</span>
+                  </a>
+                </th>
+                <td class="hidden sm:table-cell">{formatAreaM2(other.usableAreaM2)} m²</td>
+                <td>{other.plotAreaM2} m²</td>
+                <td class="pr-1 text-right font-semibold">{formatPln(other.currentPrice.totalPrice)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <CTA />
+</BaseLayout>
+
+<script>
+  import { initHouseWalk } from '../../../scripts/estate/house-walk';
+  import { onEachPage } from '../../../scripts/on-each-page';
+
+  onEachPage(initHouseWalk);
+</script>

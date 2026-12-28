@@ -7,11 +7,11 @@ import { UNIT_STATUS_BADGES } from '../lib/unit-status';
 
 interface Props {
   units: Unit[];
-  /** Adds buttons that open the house in the estate explorer on the same page. */
-  explorable?: boolean;
+  /** Set when houses have their own pages, which also hold the floor plans. */
+  pageHref?: (unitNumber: string) => string;
 }
 
-const { units, explorable = false } = Astro.props;
+const { units, pageHref } = Astro.props;
 ---
 
 <div class="border-t border-border pt-12">
@@ -51,18 +51,16 @@ const { units, explorable = false } = Astro.props;
 
         <div class="mt-4 flex items-start justify-between gap-4">
           <div class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
-            {explorable && (
-              <button
-                type="button"
-                class="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-text transition-colors hover:text-accent"
-                data-show-house={unit.unitNumber}
-                aria-label={`Pokaż ${unit.unitNumber} w 3D`}
+            {pageHref && (
+              <a
+                href={pageHref(unit.unitNumber)}
+                class="inline-flex min-h-[44px] items-center text-sm font-semibold text-text transition-colors hover:text-accent"
               >
-                Pokaż w 3D
-              </button>
+                Zobacz {unit.unitNumber}
+              </a>
             )}
 
-            {!explorable && unit.floorPlanUrl && (
+            {!pageHref && unit.floorPlanUrl && (
               <a
                 href={unit.floorPlanUrl}
                 target="_blank"

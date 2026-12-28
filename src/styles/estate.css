@@ -1,4 +1,4 @@
-.estate-explorer {
+.estate-view {
   --site-header: 69px;
   --section-nav: 56px;
   scroll-margin-top: var(--site-header);
@@ -16,8 +16,16 @@
 }
 
 @media (width >= 64rem) {
-  .estate-explorer {
+  .estate-view {
     --site-header: 73px;
+  }
+
+  .estate-walk {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(20rem, 1fr);
+  }
+
+  .estate-explorer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 25rem;
     height: calc(100dvh - var(--site-header) - var(--section-nav));
@@ -30,7 +38,13 @@
     height: auto;
   }
 
-  .estate-panel {
+  .estate-walk .estate-stage {
+    position: sticky;
+    top: var(--site-header);
+    height: min(100dvh - var(--site-header), 48rem);
+  }
+
+  .estate-explorer .estate-panel {
     overflow-y: auto;
     border-left: 1px solid var(--color-border);
     padding: 1.75rem;
@@ -51,10 +65,10 @@
   cursor: grabbing;
 }
 
-.estate-explorer[data-state='ready'] .estate-poster,
-.estate-explorer:not([data-state='ready']) :is(.estate-toolbar, .estate-zoom, canvas, .estate-labels),
-.estate-explorer:not([data-state='idle']) .estate-start,
-.estate-explorer[data-view='room'] .estate-zoom {
+.estate-view[data-state='ready'] .estate-poster,
+.estate-view:not([data-state='ready']) :is(.estate-toolbar, .estate-zoom, canvas, .estate-labels),
+.estate-view:not([data-state='idle']) .estate-start,
+.estate-view[data-view='room'] .estate-zoom {
   display: none;
 }
 
@@ -237,6 +251,14 @@
   display: block;
   width: 100%;
   max-height: 34rem;
+}
+
+.estate-walk .plan {
+  max-height: 27rem;
+}
+
+.estate-walk [data-floor-panel] h3 {
+  display: none;
 }
 
 .plan-room {

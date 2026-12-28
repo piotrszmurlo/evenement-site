@@ -22,7 +22,7 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      filter: (page) => !page.endsWith('/404/') && !page.includes('/podglad/'),
+      filter: (page) => !page.endsWith('/404/'),
       serialize(item) {
         const lastmod = lastmodFor(new URL(item.url).pathname);
         return lastmod ? { ...item, lastmod } : item;

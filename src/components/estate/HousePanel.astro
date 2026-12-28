@@ -1,29 +1,22 @@
 ---
 import type { Unit } from '../../lib/content';
-import { FLOOR_LABELS, floorPlanSvg, formatRoomArea, garageAreaM2, roomsOf } from '../../lib/estate/floor-plan';
 import type { Floor, House } from '../../lib/estate/houses';
-import { formatAreaM2, formatPln } from '../../lib/format';
+import { formatPln } from '../../lib/format';
 import { unitInquiryHref } from '../../lib/unit-inquiry';
 import { UNIT_STATUS_BADGES } from '../../lib/unit-status';
 import Icon from '../Icon.astro';
+import FloorPanel from './FloorPanel.astro';
+import HouseFacts from './HouseFacts.astro';
 
 interface Props {
   unit: Unit;
   house: House;
+  pageHref: string;
 }
 
-const { unit, house } = Astro.props;
+const { unit, house, pageHref } = Astro.props;
 const status = UNIT_STATUS_BADGES[unit.status];
 const floors: Floor[] = ['ground', 'upper'];
-const facts = [
-  {
-    term: 'Powierzchnia',
-    value: `${formatAreaM2(unit.usableAreaM2)} m²`,
-    note: `w tym garaż ${formatRoomArea(garageAreaM2(house))}`,
-  },
-  { term: 'Działka', value: `${unit.plotAreaM2.toLocaleString('pl-PL')} m²` },
-  { term: 'Pokoje', value: String(unit.rooms), note: 'salon i 4 na piętrze' },
-];
 ---
 
 <section class="flex flex-col gap-5" data-house-panel={unit.unitNumber} aria-label={`Dom ${unit.unitNumber}`} hidden>
@@ -53,45 +46,13 @@ const facts = [
     </span>
   </p>
 
-  <dl class="grid grid-cols-[1.35fr_0.8fr_1.1fr] gap-3.5 border-y border-border py-3.5">
-    {facts.map(({ term, value, note }) => (
-      <div>
-        <dt class="text-sm text-text-muted">{term}</dt>
-        <dd class="font-semibold">{value}</dd>
-        {note && <dd class="text-sm leading-snug text-text-muted">{note}</dd>}
-      </div>
-    ))}
-  </dl>
+  <HouseFacts unit={unit} house={house} />
 
   <button type="button" class="btn-primary cursor-pointer" data-view="ground" data-enter-house>
     Zajrzyj do środka
   </button>
 
-  {floors.map((floor) => (
-    <div class="flex flex-col gap-3" data-floor-panel={floor} hidden>
-      <div>
-        <h3 class="font-heading text-xl font-semibold tracking-tight">{FLOOR_LABELS[floor]}</h3>
-        <p class="text-sm text-text-muted">Dotknij pokoju, żeby wejść do środka.</p>
-      </div>
-      <div class="bg-surface p-3" set:html={floorPlanSvg(house, floor)} />
-      <ul>
-        {roomsOf(house, floor).map(({ id, name, areaM2 }) => (
-          <li>
-            <button
-              type="button"
-              class="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-4 border-b border-border text-left tabular-nums transition-colors hover:text-accent aria-pressed:font-semibold aria-pressed:text-accent"
-              data-room={id}
-              data-room-name={name}
-              aria-pressed="false"
-            >
-              <span>{name}</span>
-              <span>{formatRoomArea(areaM2)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  ))}
+  {floors.map((floor) => <FloorPanel house={house} floor={floor} hidden />)}
 
   <div class="flex flex-col gap-1">
     {unit.status !== 'sold' && (
@@ -99,6 +60,13 @@ const facts = [
         Zapytaj o {unit.unitNumber}
       </a>
     )}
+    <a
+      href={pageHref}
+      class="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-sm font-semibold transition-colors hover:text-accent"
+    >
+      Spacer po domu {unit.unitNumber}
+      <Icon name="arrow-right" class="size-3.5" />
+    </a>
     {unit.floorPlanUrl && (
       <a
         href={unit.floorPlanUrl}

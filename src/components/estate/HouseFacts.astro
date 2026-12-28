@@ -1,0 +1,32 @@
+---
+import type { Unit } from '../../lib/content';
+import { formatRoomArea, garageAreaM2 } from '../../lib/estate/floor-plan';
+import type { House } from '../../lib/estate/houses';
+import { formatAreaM2 } from '../../lib/format';
+
+interface Props {
+  unit: Unit;
+  house: House;
+}
+
+const { unit, house } = Astro.props;
+const facts = [
+  {
+    term: 'Powierzchnia',
+    value: `${formatAreaM2(unit.usableAreaM2)} m²`,
+    note: `w tym garaż ${formatRoomArea(garageAreaM2(house))}`,
+  },
+  { term: 'Działka', value: `${unit.plotAreaM2.toLocaleString('pl-PL')} m²` },
+  { term: 'Pokoje', value: String(unit.rooms), note: 'salon i 4 na piętrze' },
+];
+---
+
+<dl class="grid grid-cols-[1.35fr_0.8fr_1.1fr] gap-3.5 border-y border-border py-3.5">
+  {facts.map(({ term, value, note }) => (
+    <div>
+      <dt class="text-sm text-text-muted">{term}</dt>
+      <dd class="font-semibold">{value}</dd>
+      {note && <dd class="text-sm leading-snug text-text-muted">{note}</dd>}
+    </div>
+  ))}
+</dl>

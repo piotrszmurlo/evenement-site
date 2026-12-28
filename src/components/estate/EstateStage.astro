@@ -1,0 +1,75 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Icon from '../Icon.astro';
+import '../../styles/estate.css';
+
+interface Props {
+  /** Shown until the model loads; captured from the model itself. */
+  poster: { landscape: ImageMetadata; portrait: ImageMetadata; alt: string; mirrored?: boolean };
+}
+
+const { landscape, portrait, alt, mirrored = false } = Astro.props.poster;
+const [landscapeImage, portraitImage] = await Promise.all([
+  getImage({ src: landscape, width: landscape.width }),
+  getImage({ src: portrait, width: portrait.width }),
+]);
+const views = [
+  { view: 'street', label: 'Od ulicy' },
+  { view: 'garden', label: 'Od ogrodu' },
+  { view: 'ground', label: 'Parter', needsHouse: true },
+  { view: 'upper', label: 'Piętro', needsHouse: true },
+];
+---
+
+<div class="estate-stage">
+  <div class="absolute inset-0 overflow-hidden bg-surface" data-estate-canvas>
+    <picture>
+      <source media="(max-width: 1023px)" srcset={portraitImage.src} />
+      <img
+        src={landscapeImage.src}
+        width={landscapeImage.attributes.width}
+        height={landscapeImage.attributes.height}
+        alt={alt}
+        class:list={['estate-poster absolute inset-0 h-full w-full object-cover', mirrored && '-scale-x-100']}
+        fetchpriority="high"
+      />
+    </picture>
+  </div>
+
+  <p class="estate-notice" role="status" data-estate-notice>
+    <span data-notice-for="loading">Wczytuję model 3D…</span>
+    <span data-notice-for="failed">Model 3D nie działa w tej przeglądarce. Ceny i rzuty domów są w opisie.</span>
+    <span data-notice-for="room">Przeciągnij, żeby się rozejrzeć</span>
+  </p>
+
+  <button type="button" class="estate-start btn-accent" data-start-model>Włącz model 3D</button>
+
+  <div class="estate-toolbar" data-estate-toolbar>
+    <div class="flex" role="group" aria-label="Widok" data-view-switch>
+      {views.map(({ view, label, needsHouse }) => (
+        <button type="button" class="estate-tool" data-view={view} data-needs-house={needsHouse} hidden={needsHouse}>
+          {label}
+        </button>
+      ))}
+    </div>
+    <div class="flex items-center" data-room-bar hidden>
+      <button type="button" class="estate-tool gap-1 bg-primary text-primary-fg" data-leave-room>
+        <Icon name="chevron-left" class="size-4" />
+        <span data-floor-name></span>
+      </button>
+      <span class="estate-room-name" data-room-title aria-live="polite"></span>
+      <button type="button" class="estate-tool" data-step-room="-1" aria-label="Poprzednie pomieszczenie">
+        <Icon name="chevron-left" class="size-5" />
+      </button>
+      <button type="button" class="estate-tool" data-step-room="1" aria-label="Następne pomieszczenie">
+        <Icon name="chevron-right" class="size-5" />
+      </button>
+    </div>
+  </div>
+
+  <div class="estate-zoom" data-estate-zoom>
+    <button type="button" class="estate-tool" data-zoom="0.75" aria-label="Przybliż">+</button>
+    <button type="button" class="estate-tool" data-zoom="1.33" aria-label="Oddal">−</button>
+  </div>
+</div>

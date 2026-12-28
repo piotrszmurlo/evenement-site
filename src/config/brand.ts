@@ -16,9 +16,9 @@ export const brand = {
   // ── Site Identity ──────────────────────────────────────────────────────────
   name: 'Evenement',
   seoTitle: 'Evenement - Deweloper Białystok | Domy w Krupnikach',
-  tagline: 'Domy jednorodzinne w Krupnikach koło Białegostoku',
+  tagline: 'Wyjątkowe osiedla domów jednorodzinnych',
   description:
-    'Kameralne osiedla blisko lasu, ciszy i spokoju.',
+    'Kameralne inwestycje w Krupnikach – blisko lasu, ciszy i spokoju.',
   // Meta description for the homepage (aim for 140–160 chars). `description`
   // above is the short visible hero tagline.
   seoDescription:

@@ -1,0 +1,32 @@
+.estate-hero-gallery {
+  height: calc(38svh + 3.375rem);
+}
+
+.estate-hero-copy {
+  padding: 1.25rem 1rem 0;
+}
+
+@media (width >= 40rem) {
+  .estate-hero-copy {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .estate-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 58vw;
+    height: clamp(34rem, 100svh - 73px - 6.5rem, 52rem);
+  }
+
+  .estate-hero-gallery {
+    order: 1;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .estate-hero-copy {
+    align-self: center;
+    padding: 0 2.5rem 0 max(1.5rem, (100vw - var(--container-site)) / 2 + 1.5rem);
+  }
+}

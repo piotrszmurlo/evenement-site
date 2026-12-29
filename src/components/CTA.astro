@@ -1,18 +1,20 @@
-<section class="relative overflow-hidden bg-dark py-20 sm:py-24 lg:py-28">
-  <div
-    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_80%_120%,color-mix(in_srgb,var(--color-primary-light)_35%,transparent),transparent_70%)]"
-    aria-hidden="true"
-  ></div>
+---
+import CallButton from './CallButton.astro';
+---
 
-  <div class="relative mx-auto max-w-site px-4 sm:px-6">
+<section class="bg-dark py-20 sm:py-24 lg:py-28">
+  <div class="mx-auto max-w-site px-4 sm:px-6">
     <div class="mx-auto max-w-2xl animate-rise text-center motion-reduce:animate-none">
-      <h2 class="font-heading text-h2 font-semibold tracking-tight text-primary-fg sm:text-h1">
-        Zadzwoń do nas
+      <h2 class="font-heading text-h2 font-semibold tracking-tight text-balance text-primary-fg sm:text-h1">
+        Zapytaj o swój dom
       </h2>
       <p class="mx-auto mt-5 max-w-lg text-base leading-relaxed text-primary-fg/75 sm:text-lead">
-        Porozmawiajmy o Twoim wymarzonym domu – chętnie odpowiemy na pytania i umówimy spotkanie.
+        Dzwonisz bezpośrednio do dewelopera. Powiemy, które domy są wolne i co jest w cenie, i umówimy spotkanie.
       </p>
-      <a href="/kontakt/" class="btn-accent mt-10">Zadzwoń</a>
+      <CallButton class="mt-10" />
+      <p class="mt-4 text-sm text-primary-fg/75">
+        Wolisz napisać? <a href="/kontakt/" class="font-semibold text-primary-fg underline underline-offset-4">Zobacz adres e-mail</a>
+      </p>
     </div>
   </div>
 </section>

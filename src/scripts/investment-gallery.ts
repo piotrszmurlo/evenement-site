@@ -23,7 +23,8 @@ function initCarousel(gallery: HTMLElement, signal: AbortSignal) {
   const previous = gallery.querySelector<HTMLButtonElement>('[data-carousel-prev]');
   const next = gallery.querySelector<HTMLButtonElement>('[data-carousel-next]');
   const counter = gallery.querySelector('[data-carousel-counter]');
-  const thumbnails = [...gallery.querySelectorAll('[data-carousel-thumbnails] button')];
+  const thumbnailStrip = gallery.querySelector<HTMLElement>('[data-carousel-thumbnails]');
+  const thumbnails = [...gallery.querySelectorAll<HTMLElement>('[data-carousel-thumbnails] button')];
 
   const carousel = EmblaCarousel(viewport, { align: 'start' });
   signal.addEventListener('abort', () => carousel.destroy());
@@ -31,6 +32,7 @@ function initCarousel(gallery: HTMLElement, signal: AbortSignal) {
   const showSelection = () => {
     const selected = carousel.selectedScrollSnap();
     pressOnly(thumbnails, selected);
+    if (thumbnailStrip) centerInStrip(thumbnailStrip, thumbnails[selected]);
     if (counter) counter.textContent = `${selected + 1} / ${thumbnails.length}`;
     if (previous) previous.disabled = !carousel.canScrollPrev();
     if (next) next.disabled = !carousel.canScrollNext();
@@ -90,6 +92,13 @@ function initViewer(viewer: HTMLDialogElement, sources: string[], signal: AbortS
     viewer.showModal();
     show(index);
   };
+}
+
+function centerInStrip(strip: HTMLElement, thumbnail: HTMLElement) {
+  const stripBox = strip.getBoundingClientRect();
+  const thumbnailBox = thumbnail.getBoundingClientRect();
+  const offset = thumbnailBox.left + thumbnailBox.width / 2 - (stripBox.left + stripBox.width / 2);
+  strip.scrollBy({ left: offset, behavior: 'smooth' });
 }
 
 function pressOnly(buttons: Element[], pressedIndex: number) {

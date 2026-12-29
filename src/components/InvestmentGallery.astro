@@ -7,42 +7,50 @@ import type { GallerySlide } from '../lib/gallery';
 interface Props {
   name: string;
   slides: GallerySlide[];
-  /** Set when the gallery is the first thing on the page. */
-  eager?: boolean;
-  /** Phones show the whole landscape picture instead of a taller crop. */
-  uncropped?: boolean;
+  /** `hero` fills the height its container gives it and captions every slide. */
+  variant?: 'page' | 'hero';
 }
 
-const { name, slides, eager = true, uncropped = false } = Astro.props;
+const { name, slides, variant = 'page' } = Astro.props;
+const isHero = variant === 'hero';
+const arrowClass = isHero ? 'bg-dark/60 text-primary-fg hover:bg-dark' : 'text-primary-fg/80 hover:text-primary-fg';
 const thumbnails = slides.map(({ thumbnail }) => thumbnail);
 ---
 
-<div>
+<div class:list={[isHero && 'h-full']}>
   {slides.length > 0 ? (
-    <div data-gallery>
-      <div class="relative overflow-hidden">
-        <div class="overflow-hidden" data-carousel>
-          <div class="flex touch-pan-y">
+    <div class:list={[isHero && 'flex h-full flex-col']} data-gallery>
+      <div class:list={['relative overflow-hidden', isHero && 'min-h-0 flex-1']}>
+        <div class:list={['overflow-hidden', isHero && 'h-full']} data-carousel>
+          <div class:list={['flex touch-pan-y', isHero && 'h-full']}>
             {slides.map(({ src, srcset, fullSize, alt }, index) => (
               <div class="min-w-0 flex-[0_0_100%] touch-pan-y">
                 <button
                   type="button"
-                  class="block w-full touch-pan-y cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/70"
+                  class:list={[
+                    'relative block w-full touch-pan-y cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/70 focus-visible:ring-inset',
+                    isHero && 'h-full',
+                  ]}
                   data-full-size-src={fullSize}
                   aria-label={`Powiększ zdjęcie ${index + 1}`}
                 >
                   <img
                     src={src}
                     srcset={srcset}
-                    sizes="(min-width: 80rem) 77rem, 100vw"
+                    sizes={isHero ? '(min-width: 64rem) 58vw, 100vw' : '(min-width: 80rem) 77rem, 100vw'}
                     alt={alt}
                     width={1600}
                     height={1000}
-                    class:list={['aspect-[16/10] w-full object-cover', !uncropped && 'min-h-[min(58vh,560px)]']}
-                    loading={eager && index === 0 ? 'eager' : 'lazy'}
-                    fetchpriority={eager && index === 0 ? 'high' : undefined}
+                    class:list={['w-full object-cover', isHero ? 'h-full' : 'aspect-[16/10] min-h-[min(58vh,560px)]']}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : undefined}
                     decoding="async"
                   />
+                  {isHero && (
+                    <span class="absolute bottom-0 left-0 bg-dark/70 px-3 py-1.5 text-left text-sm leading-snug text-primary-fg">
+                      {alt}
+                    </span>
+                  )}
                 </button>
               </div>
             ))}
@@ -53,7 +61,7 @@ const thumbnails = slides.map(({ thumbnail }) => thumbnail);
           <>
             <button
               type="button"
-              class="absolute left-3 top-1/2 z-10 hidden size-10 -translate-y-1/2 items-center justify-center text-primary-fg/80 transition-colors hover:text-primary-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg/80 sm:left-4 sm:inline-flex disabled:pointer-events-none disabled:opacity-40"
+              class:list={['absolute left-3 top-1/2 z-10 hidden size-10 -translate-y-1/2 items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg/80 sm:left-4 sm:inline-flex disabled:pointer-events-none disabled:opacity-40', arrowClass]}
               data-carousel-prev
               aria-label="Poprzednie zdjęcie"
             >
@@ -62,7 +70,7 @@ const thumbnails = slides.map(({ thumbnail }) => thumbnail);
 
             <button
               type="button"
-              class="absolute right-3 top-1/2 z-10 hidden size-10 -translate-y-1/2 items-center justify-center text-primary-fg/80 transition-colors hover:text-primary-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg/80 sm:right-4 sm:inline-flex disabled:pointer-events-none disabled:opacity-40"
+              class:list={['absolute right-3 top-1/2 z-10 hidden size-10 -translate-y-1/2 items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg/80 sm:right-4 sm:inline-flex disabled:pointer-events-none disabled:opacity-40', arrowClass]}
               data-carousel-next
               aria-label="Następne zdjęcie"
             >
@@ -73,17 +81,18 @@ const thumbnails = slides.map(({ thumbnail }) => thumbnail);
       </div>
 
       {slides.length > 1 && (
-        <div class="mt-4 flex items-end justify-between gap-4 sm:mt-5">
+        <div class:list={['flex items-end justify-between gap-4', isHero ? 'mt-1.5' : 'mt-4 sm:mt-5']}>
           <GalleryThumbnails
             images={thumbnails}
             class="flex-1"
             buttonLabel="Przejdź do zdjęcia"
             buttonClass="focus-visible:ring-accent"
             aria-label="Miniatury galerii"
+            size={isHero ? 'compact' : 'regular'}
             data-carousel-thumbnails
           />
           <p
-            class="topper hidden shrink-0 text-text-muted sm:block"
+            class:list={['topper shrink-0 text-text-muted', isHero ? 'self-center pr-4' : 'hidden sm:block']}
             data-carousel-counter
             aria-hidden="true"
           >

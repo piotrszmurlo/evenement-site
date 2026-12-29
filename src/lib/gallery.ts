@@ -13,13 +13,19 @@ export interface GallerySlide {
 }
 
 export function cmsGallery(investment: Investment): GallerySlide[] {
-  return investment.gallery.map((url, index) => ({
+  return investment.gallery.map((url, index) =>
+    cmsSlide(url, investmentImageAlt(investment, `zdjęcie ${index + 1}`)),
+  );
+}
+
+export function cmsSlide(url: string, alt: string): GallerySlide {
+  return {
     src: cmsImage(url, 1920),
     srcset: cmsImageSrcset(url, [768, 1280, 1920, 2560]),
     fullSize: cmsImage(url, 2400),
     thumbnail: cmsImage(url, 480),
-    alt: investmentImageAlt(investment, `zdjęcie ${index + 1}`),
-  }));
+    alt,
+  };
 }
 
 export async function localSlide(image: ImageMetadata, alt: string): Promise<GallerySlide> {

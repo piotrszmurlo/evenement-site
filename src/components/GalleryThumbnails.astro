@@ -6,13 +6,18 @@ interface Props extends HTMLAttributes<'div'> {
   images: string[];
   buttonLabel: string;
   buttonClass: string;
+  size?: 'regular' | 'compact';
 }
 
-const { images, buttonLabel, buttonClass, class: className, ...attributes } = Astro.props;
+const { images, buttonLabel, buttonClass, size = 'regular', class: className, ...attributes } = Astro.props;
 ---
 
 <div
-  class:list={['flex min-w-0 gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]', className]}
+  class:list={[
+    'flex min-w-0 overflow-x-auto',
+    size === 'compact' ? 'gap-1.5 [scrollbar-width:none]' : 'gap-3 pb-1 [scrollbar-width:thin]',
+    className,
+  ]}
   role="group"
   {...attributes}
 >
@@ -21,7 +26,8 @@ const { images, buttonLabel, buttonClass, class: className, ...attributes } = As
       <button
         type="button"
         class:list={[
-          'relative aspect-[4/3] w-24 shrink-0 overflow-hidden opacity-40 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 aria-pressed:opacity-100 sm:w-28',
+          'relative aspect-[4/3] shrink-0 overflow-hidden opacity-40 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 aria-pressed:opacity-100',
+          size === 'compact' ? 'w-16 lg:w-24' : 'w-24 sm:w-28',
           buttonClass,
         ]}
         aria-label={`${buttonLabel} ${index + 1}`}

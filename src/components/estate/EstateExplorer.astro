@@ -1,12 +1,11 @@
 ---
 import type { Investment } from '../../lib/content';
 import { findHouse, housePageHref } from '../../lib/estate/houses';
-import { formatPln } from '../../lib/format';
-import { UNIT_STATUS_BADGES } from '../../lib/unit-status';
 import posterLandscape from '../../assets/estate/poster-landscape.webp';
 import posterPortrait from '../../assets/estate/poster-portrait.webp';
 import EstateStage from './EstateStage.astro';
 import HousePanel from './HousePanel.astro';
+import HouseSummary from './HouseSummary.astro';
 
 interface Props {
   investment: Investment;
@@ -16,7 +15,7 @@ const { investment } = Astro.props;
 const { units } = investment;
 ---
 
-<section class="estate-view estate-explorer" aria-label="Makieta osiedla" data-estate-explorer data-state="idle">
+<section id="domy" class="estate-view estate-explorer" aria-label="Makieta osiedla" data-estate-explorer data-state="idle">
   <EstateStage
     poster={{
       landscape: posterLandscape,
@@ -28,18 +27,8 @@ const { units } = investment;
   <div class="estate-panel" data-estate-panel>
     <div class="flex flex-col gap-5" data-house-list>
       <div>
-        <p class="topper text-accent">
-          {investment.salesStatus === 'active' ? 'W sprzedaży' : 'Zakończona'}
-        </p>
-        <h1 class="mt-2 font-heading text-[2rem] leading-tight font-semibold tracking-tight text-balance">
-          {investment.name}
-        </h1>
-        <p class="mt-1 text-text-muted">{investment.locationAddress}</p>
-        <p class="mt-3 leading-relaxed text-text-muted">{investment.summary}</p>
-      </div>
-
-      <div>
-        <h2 class="mb-2 font-heading text-base font-semibold">Wybierz dom</h2>
+        <h2 class="font-heading text-h3 font-semibold tracking-tight">Wybierz swój dom</h2>
+        <p class="mt-1 mb-4 leading-relaxed text-text-muted">Kliknij dom, żeby zobaczyć szczegóły i wejść do środka.</p>
         <ul class="border-b border-border">
           {units.map((unit) => (
             <li>
@@ -49,21 +38,7 @@ const { units } = investment;
                 data-show-house={unit.unitNumber}
                 data-status={unit.status}
               >
-                <span class="font-heading text-lg font-semibold transition-colors group-hover:text-accent">
-                  {unit.unitNumber}
-                </span>
-                <span>
-                  <span class="block first-letter:uppercase">{unit.description}</span>
-                  <span class="block text-sm text-text-muted">
-                    {Math.round(unit.usableAreaM2)} m² · działka {unit.plotAreaM2.toLocaleString('pl-PL')} m²
-                  </span>
-                </span>
-                <span class="text-right tabular-nums">
-                  <span class="block font-semibold">{formatPln(unit.currentPrice.totalPrice)}</span>
-                  <span class:list={['block text-sm', UNIT_STATUS_BADGES[unit.status].class]}>
-                    {UNIT_STATUS_BADGES[unit.status].label}
-                  </span>
-                </span>
+                <HouseSummary unit={unit} />
               </button>
             </li>
           ))}

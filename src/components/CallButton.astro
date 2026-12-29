@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import { getDeveloperContact } from '../lib/content';
+import { formatPhone, phoneHref } from '../lib/format';
+
+interface Props {
+  /** Shown on phones; wider screens show the number to dial instead. */
+  label?: string;
+  class?: string;
+}
+
+const { label = 'Zadzwoń', class: className } = Astro.props;
+const { phone } = await getDeveloperContact();
+---
+
+<a href={phoneHref(phone)} class:list={['btn-accent gap-2 whitespace-nowrap', className]} data-call-button>
+  <Icon name="phone" class="size-4 shrink-0" />
+  <span class="lg:hidden">{label}</span>
+  <span class="hidden tabular-nums lg:inline">{formatPhone(phone)}</span>
+</a>

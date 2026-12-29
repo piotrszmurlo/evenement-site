@@ -10,6 +10,7 @@ import UnitAvailabilityTable from '../../../components/UnitAvailabilityTable.ast
 import { cmsImage, SOCIAL_IMAGE_FORMAT } from '../../../lib/cms-image';
 import { getInvestments } from '../../../lib/content';
 import { hasEstateModel } from '../../../lib/estate/houses';
+import { estateCallBar, estateOffer } from '../../../lib/estate/offer';
 import { cmsGallery } from '../../../lib/gallery';
 import {
   buildInvestmentJsonLd,
@@ -28,6 +29,7 @@ export async function getStaticPaths() {
 
 const { investment } = Astro.props;
 const { coverImage, mapLink, prospectusUrl, units } = investment;
+const offer = hasEstateModel(investment) ? estateOffer(investment) : undefined;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = coverImage
   ? { path: cmsImage(coverImage, 1200, SOCIAL_IMAGE_FORMAT), alt: investmentImageAlt(investment) }
@@ -39,9 +41,10 @@ const shareImage = coverImage
   description={investmentSeoDescription(investment)}
   image={shareImage}
   jsonLdNodes={buildInvestmentJsonLd(investment, pageUrl, new URL('/', Astro.site))}
+  callBar={offer && estateCallBar(offer)}
 >
   {hasEstateModel(investment) ? (
-    <EstateInvestment investment={investment} />
+    <EstateInvestment investment={investment} offer={offer} />
   ) : (
     <section class="bg-background pb-section pt-8 sm:pt-10">
       <div class="mx-auto max-w-site px-4 sm:px-6">

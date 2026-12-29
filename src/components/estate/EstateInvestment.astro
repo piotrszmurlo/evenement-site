@@ -1,74 +1,44 @@
 ---
-import type { ImageMetadata } from 'astro';
 import type { Investment } from '../../lib/content';
-import { localSlide } from '../../lib/gallery';
-import entrance from '../../assets/estate/renders/01-entrance.webp';
-import frontDoor from '../../assets/estate/renders/02-front-door.webp';
-import street from '../../assets/estate/renders/03-street.webp';
-import gardens from '../../assets/estate/renders/04-gardens.webp';
-import gardensEast from '../../assets/estate/renders/05-gardens-east.webp';
-import aerial from '../../assets/estate/renders/06-aerial.webp';
-import livingRoom from '../../assets/estate/renders/07-living-room.webp';
-import kitchen from '../../assets/estate/renders/08-kitchen.webp';
-import bedroom from '../../assets/estate/renders/09-bedroom.webp';
-import frontRoom from '../../assets/estate/renders/10-front-room.webp';
-import bathroom from '../../assets/estate/renders/11-bathroom.webp';
+import type { EstateOffer } from '../../lib/estate/offer';
 import Icon from '../Icon.astro';
 import InvestmentDescription from '../InvestmentDescription.astro';
-import InvestmentGallery from '../InvestmentGallery.astro';
-import InvestmentLocation from '../InvestmentLocation.astro';
 import EstateExplorer from './EstateExplorer.astro';
+import EstateHero from './EstateHero.astro';
+import HouseHighlights from './HouseHighlights.astro';
+import Surroundings from './Surroundings.astro';
 
 interface Props {
   investment: Investment;
+  offer?: EstateOffer;
 }
 
-const { investment } = Astro.props;
+const { investment, offer } = Astro.props;
 const { prospectusUrl } = investment;
-
-const renders: [ImageMetadata, string][] = [
-  [entrance, 'Wjazd na osiedle od strony ulicy'],
-  [frontDoor, 'Wejście i garaż domu narożnego'],
-  [street, 'Domy z podjazdami od strony ulicy'],
-  [gardens, 'Ogrody za domami'],
-  [gardensEast, 'Ogrody i elewacja od strony wschodniej'],
-  [aerial, 'Osiedle z lotu ptaka'],
-  [livingRoom, 'Salon z kuchnią, przykładowa aranżacja'],
-  [kitchen, 'Kuchnia, przykładowa aranżacja'],
-  [bedroom, 'Sypialnia na piętrze, przykładowa aranżacja'],
-  [frontRoom, 'Pokój od strony ulicy, przykładowa aranżacja'],
-  [bathroom, 'Łazienka na piętrze, przykładowa aranżacja'],
-];
-const slides = await Promise.all(renders.map(([image, alt]) => localSlide(image, alt)));
 ---
+
+<EstateHero investment={investment} offer={offer} />
+
+<section class="mx-auto max-w-site px-4 py-10 sm:px-6 lg:py-14" aria-label="Co wyróżnia domy">
+  <HouseHighlights units={investment.units} />
+</section>
 
 <EstateExplorer investment={investment} />
 
-<div class="mx-auto max-w-site space-y-16 px-4 pt-10 pb-section sm:space-y-20 sm:px-6 lg:pt-12">
+<div class="mx-auto max-w-site space-y-16 px-4 pt-14 pb-section sm:space-y-24 sm:px-6 lg:pt-20">
+  <Surroundings investment={investment} />
+
   <section>
-    <div class="mb-6 max-w-2xl">
-      <h2 class="font-heading text-h2 font-semibold tracking-tight">Wizualizacje</h2>
-      <p class="mt-2 leading-relaxed text-text-muted">
-        Domy sprzedajemy w stanie deweloperskim. Meble i wykończenie wnętrz pokazują przykładową aranżację.
-      </p>
-    </div>
-    <InvestmentGallery name={investment.name} slides={slides} eager={false} uncropped />
+    <h2 class="font-heading text-h2 font-semibold tracking-tight">Standard i szczegóły</h2>
+    <p class="mt-2 mb-5 max-w-2xl leading-relaxed text-text-muted">
+      Domy sprzedajemy w stanie deweloperskim. Meble i wykończenie wnętrz na wizualizacjach to przykładowa aranżacja.
+    </p>
+    <InvestmentDescription investment={investment} />
+    {prospectusUrl && (
+      <a href={prospectusUrl} target="_blank" rel="noopener noreferrer" class="btn-primary mt-8 gap-2">
+        Prospekt informacyjny
+        <Icon name="external" class="size-4" />
+      </a>
+    )}
   </section>
-
-  <div class="grid gap-16 lg:grid-cols-[1.15fr_1fr] lg:items-start">
-    <section>
-      <h2 class="mb-5 font-heading text-h2 font-semibold tracking-tight">O osiedlu</h2>
-      <InvestmentDescription investment={investment} />
-      {prospectusUrl && (
-        <a href={prospectusUrl} target="_blank" rel="noopener noreferrer" class="btn-primary mt-8 gap-2">
-          Prospekt informacyjny
-          <Icon name="external" class="size-4" />
-        </a>
-      )}
-    </section>
-
-    <section class="lg:sticky lg:top-24">
-      <InvestmentLocation investment={investment} />
-    </section>
-  </div>
 </div>

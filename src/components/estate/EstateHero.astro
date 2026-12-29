@@ -1,0 +1,50 @@
+---
+import type { Investment } from '../../lib/content';
+import { HANDOVER, type EstateOffer } from '../../lib/estate/offer';
+import { estateSlides } from '../../lib/estate/renders';
+import { formatPln, formatRooms } from '../../lib/format';
+import CallButton from '../CallButton.astro';
+import InvestmentGallery from '../InvestmentGallery.astro';
+import '../../styles/estate-hero.css';
+
+interface Props {
+  investment: Investment;
+  offer?: EstateOffer;
+}
+
+const { investment, offer } = Astro.props;
+const facts = offer && [`${offer.areaM2} m² z garażem`, formatRooms(offer.rooms), 'stan deweloperski'];
+---
+
+<section class="estate-hero" aria-labelledby="estate-hero-heading">
+  <div class="estate-hero-gallery">
+    <InvestmentGallery name={investment.name} slides={await estateSlides(investment)} variant="hero" />
+  </div>
+
+  <div class="estate-hero-copy">
+    <p class="font-semibold text-text-muted">{investment.locationAddress}</p>
+    <h1
+      id="estate-hero-heading"
+      class="mt-2 font-heading text-[clamp(2rem,1.2rem+3vw,3.5rem)] leading-[1.08] font-semibold tracking-tight text-balance"
+    >
+      {investment.name}
+    </h1>
+
+    {offer && facts && (
+      <>
+        <p class="mt-4 font-heading text-[1.625rem] leading-tight font-semibold tabular-nums lg:mt-7 lg:text-[2rem]">
+          od {formatPln(offer.fromPrice)}
+        </p>
+        <p class="mt-1.5 leading-relaxed lg:text-lg">{facts.join(' · ')}</p>
+        <p class="leading-relaxed text-text-muted lg:text-lg">
+          Odbiór: {HANDOVER}. Wolne domy: {offer.availableHouses} z {offer.allHouses}.
+        </p>
+      </>
+    )}
+
+    <div class="mt-5 flex flex-wrap gap-3 lg:mt-8">
+      <CallButton class="hidden lg:inline-flex" />
+      <a href="#domy" class="btn-primary w-full sm:w-auto">Zobacz domy i ceny</a>
+    </div>
+  </div>
+</section>

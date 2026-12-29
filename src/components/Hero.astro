@@ -5,9 +5,10 @@ import { cmsImage, cmsImageSrcset } from '../lib/cms-image';
 interface Props {
   images: string[];
   imageAlt: string;
+  isFirstOnPage: boolean;
 }
 
-const { images, imageAlt } = Astro.props;
+const { images, imageAlt, isFirstOnPage } = Astro.props;
 ---
 
 <section
@@ -25,8 +26,8 @@ const { images, imageAlt } = Astro.props;
               sizes="100vw"
               alt={index === 0 ? imageAlt : ''}
               aria-hidden={index === 0 ? undefined : 'true'}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : undefined}
+              loading={isFirstOnPage && index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={isFirstOnPage && index === 0 ? 'high' : undefined}
               decoding="async"
               class="hero-slide-image absolute inset-0 size-full object-cover"
             />

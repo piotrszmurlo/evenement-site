@@ -37,11 +37,14 @@ export function initEstateExplorer(signal: AbortSignal) {
   explorer
     .querySelectorAll('[data-show-list]')
     .forEach((button) => button.addEventListener('click', () => showHouse(undefined)));
+  if (houseInAddress()) explorer.scrollIntoView({ behavior: 'instant' });
   window.addEventListener(
     'hashchange',
     () => {
       const house = houseInAddress();
-      if (house) showHouse(house);
+      if (!house) return;
+      showHouse(house);
+      explorer.scrollIntoView();
     },
     { signal },
   );

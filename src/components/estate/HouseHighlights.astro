@@ -1,0 +1,27 @@
+---
+import type { Unit } from '../../lib/content';
+
+interface Props {
+  units: Unit[];
+}
+
+const plotAreas = Astro.props.units.map(({ plotAreaM2 }) => plotAreaM2);
+const highlights = [
+  { title: 'Garaż w\u00a0każdym domu', detail: 'Do tego własny podjazd z\u00a0kostki.' },
+  {
+    title: 'Prywatny ogród',
+    detail: `Działki od ${Math.min(...plotAreas)} do ${Math.max(...plotAreas)}\u00a0m².`,
+  },
+  { title: 'Podłogówka w całym domu', detail: 'Piec Viessmann jest w\u00a0cenie.' },
+  { title: 'Trzyszybowe okna', detail: 'Drzwi i brama garażowa Hörmann.' },
+];
+---
+
+<ul class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-4 lg:gap-x-8">
+  {highlights.map(({ title, detail }) => (
+    <li class="border-t-2 border-accent pt-3">
+      <h3 class="font-heading text-base font-semibold text-balance lg:text-lg">{title}</h3>
+      <p class="mt-1 text-[0.9375rem] leading-snug text-text-muted lg:text-base">{detail}</p>
+    </li>
+  ))}
+</ul>

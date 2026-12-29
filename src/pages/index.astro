@@ -5,6 +5,8 @@ import Hero from '../components/Hero.astro';
 import { brand } from '../config/brand';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getDeveloperContact, getHomepageGallery, getInvestments } from '../lib/content';
+import { hasEstateModel } from '../lib/estate/houses';
+import { estateCallBar, estateOffer } from '../lib/estate/offer';
 import { investmentImageAlt } from '../lib/investment-seo';
 import { buildOrganizationJsonLd } from '../lib/organization-seo';
 
@@ -12,6 +14,7 @@ const homepageGallery = await getHomepageGallery();
 const investments = await getInvestments();
 const featured =
   investments.find((investment) => investment.salesStatus === 'active') ?? investments[0];
+const offer = featured && hasEstateModel(featured) ? estateOffer(featured) : undefined;
 const heroImages = homepageGallery.length > 0 ? homepageGallery : (featured?.gallery ?? []);
 const jsonLdNodes = buildOrganizationJsonLd(await getDeveloperContact(), new URL('/', Astro.site));
 ---
@@ -21,23 +24,24 @@ const jsonLdNodes = buildOrganizationJsonLd(await getDeveloperContact(), new URL
   description={brand.seoDescription}
   jsonLdNodes={jsonLdNodes}
   headerOverMedia
+  callBar={offer && estateCallBar(offer)}
 >
+  {featured && (
+    <FeaturedInvestment
+      investment={featured}
+      eyebrow="Aktualna inwestycja"
+      ctaLabel="Zobacz dostępne oferty"
+      isFirstOnPage
+    />
+  )}
+
   <Hero
     images={heroImages}
     imageAlt={featured
       ? investmentImageAlt(featured)
       : 'Osiedle mieszkaniowe Evenement w Krupnikach koło Białegostoku'}
+    isFirstOnPage={!featured}
   />
-
-  {
-    featured && (
-      <FeaturedInvestment
-        investment={featured}
-        eyebrow="Aktualna inwestycja"
-        ctaLabel="Zobacz dostępne oferty"
-      />
-    )
-  }
 
   <CTA />
 </BaseLayout>

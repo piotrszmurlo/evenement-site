@@ -1,4 +1,5 @@
 ---
+import CallButton from '../../../components/CallButton.astro';
 import CTA from '../../../components/CTA.astro';
 import EstateStage from '../../../components/estate/EstateStage.astro';
 import FloorPanel from '../../../components/estate/FloorPanel.astro';
@@ -37,6 +38,7 @@ const price = formatPln(unit.currentPrice.totalPrice);
 <BaseLayout
   title={`Dom ${unitNumber}, ${investment.name} | ${brand.name}`}
   description={`Spacer 3D i rzuty domu ${unitNumber} w Krupnikach koło Białegostoku: ${formatAreaM2(unit.usableAreaM2)} m², działka ${unit.plotAreaM2} m², ${price}.`}
+  callBar={isForSale ? { title: price, note: `Dom ${unitNumber}, ${status.label.toLowerCase()}` } : undefined}
 >
   <div class="mx-auto max-w-site px-4 pt-3 pb-section sm:px-6 sm:pt-5">
     <nav class="flex flex-wrap items-center justify-between gap-x-6" aria-label="Domy">
@@ -79,9 +81,7 @@ const price = formatPln(unit.currentPrice.totalPrice);
           </span>
         </p>
         {isForSale && (
-          <a href={unitInquiryHref(unitNumber)} class="btn-accent hidden lg:inline-flex" data-astro-prefetch="hover">
-            Zapytaj o {unitNumber}
-          </a>
+          <CallButton class="hidden lg:inline-flex" />
         )}
       </div>
     </header>
@@ -99,6 +99,7 @@ const price = formatPln(unit.currentPrice.totalPrice);
           mirrored: house.mirrored,
         }}
         hasInterior
+        isFirstOnPage
       />
       <div class="bg-surface px-4 py-3 lg:p-5">
         <div class="grid grid-cols-2 bg-background" role="group" aria-label="Kondygnacja">
@@ -120,14 +121,21 @@ const price = formatPln(unit.currentPrice.totalPrice);
         </p>
         <div class="mt-5 grid gap-3 sm:grid-flow-col sm:justify-start">
           {isForSale && (
-            <a href={unitInquiryHref(unitNumber)} class="btn-accent lg:hidden" data-astro-prefetch="hover">
-              Zapytaj o {unitNumber}
-            </a>
+            <CallButton label={`Zadzwoń w sprawie ${unitNumber}`} />
           )}
           {unit.floorPlanUrl && (
             <a href={unit.floorPlanUrl} target="_blank" rel="noopener noreferrer" class="btn-primary gap-2">
               Rzuty z wymiarami (PDF)
               <Icon name="external" class="size-4" />
+            </a>
+          )}
+          {isForSale && (
+            <a
+              href={unitInquiryHref(unitNumber)}
+              class="inline-flex min-h-[44px] items-center justify-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-accent"
+              data-astro-prefetch="hover"
+            >
+              Zapytaj mailem o {unitNumber}
             </a>
           )}
         </div>

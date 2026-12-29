@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Unit inquiry', () => {
   test('carries the chosen house to the contact page', async ({ page }) => {
     await page.goto('/inwestycje/sloneczna-polana-iv/#sp1');
-    await page.getByRole('link', { name: 'Zapytaj o SP1' }).click();
+    await page.getByRole('link', { name: 'Zapytaj mailem o SP1' }).click();
 
     await expect(page.getByText('Pytasz o dom SP1')).toBeVisible();
     await expect(page.locator('[data-unit-inquiry-email]')).toHaveAttribute(
@@ -22,7 +22,7 @@ test('full-size gallery image loads only after opening the viewer', async ({ pag
   await page.goto('/inwestycje/sloneczna-polana-iv/');
   const viewerImage = page.locator('[data-gallery-viewer-image]');
   await expect(viewerImage).not.toHaveAttribute('src');
-  const opener = page.getByRole('button', { name: 'Powiększ zdjęcie 1' });
+  const opener = page.getByRole('button', { name: 'Powiększ zdjęcie 1', exact: true });
   const fullSizeSrc = await opener.getAttribute('data-full-size-src');
   await opener.click();
   await expect(viewerImage).toBeVisible();

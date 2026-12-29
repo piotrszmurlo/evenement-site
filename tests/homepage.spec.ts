@@ -1,10 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Homepage', () => {
-  test('renders heading and CTA', async ({ page }) => {
+  test('leads with the current investment, then introduces the developer', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Zobacz Inwestycje/i })).toBeVisible();
+    const banner = page.locator('main a[href="/inwestycje/sloneczna-polana-iv/"]');
+    const introduction = page.getByRole('heading', { level: 1 });
+    await expect(banner).toBeInViewport();
+    await expect(introduction).toBeVisible();
+    const [bannerBox, introductionBox] = [await banner.boundingBox(), await introduction.boundingBox()];
+    expect(bannerBox!.y).toBeLessThan(introductionBox!.y);
+    for (const button of await page.locator('[data-call-button]').all()) {
+      await expect(button).toHaveAttribute('href', /^tel:\+48\d{9}$/);
+    }
   });
 
   test('has correct page title', async ({ page }) => {

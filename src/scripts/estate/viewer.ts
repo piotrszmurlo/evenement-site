@@ -58,6 +58,14 @@ const ROOM_FIELD_OF_VIEW = { portrait: 80, landscape: 68 };
 /** NVIDIA's OpenGL driver drops some meshes from the first frame after a view change; the next ones are complete. */
 const SETTLING_FRAMES = 4;
 
+/** Unlike TextureLoader, decodes images outside the main thread. */
+const textureImages = new THREE.ImageBitmapLoader().setOptions({
+  premultiplyAlpha: 'none',
+  colorSpaceConversion: 'none',
+});
+
+const letPageRespond = () => new Promise<void>((resolve) => setTimeout(resolve));
+
 const vector = ([x, y, z]: Point) => new THREE.Vector3(x, y, z);
 
 interface Flight {
@@ -163,10 +171,15 @@ export class EstateViewer {
     this.#scene.traverse((node) => {
       if (node instanceof THREE.Mesh) node.geometry.dispose();
     });
-    this.#renderer.dispose();
-    this.#renderer.forceContextLoss();
     this.#renderer.domElement.remove();
     this.#labels.remove();
+    this.ready.catch(() => {}).then(() => this.#releaseRenderer());
+  }
+
+  /** compileAsync() keeps polling its materials and throws if the renderer is disposed meanwhile. */
+  #releaseRenderer() {
+    this.#renderer.dispose();
+    this.#renderer.forceContextLoss();
   }
 
   #createControls() {
@@ -214,10 +227,12 @@ export class EstateViewer {
     ]);
 
     forEachMesh(estate.scene, ({ material }) => this.#materials.set(material.name, material));
-    const templates = {
-      corner: mergeHouse(estate.scene.getObjectByName(TEMPLATE_NODES.corner)!),
-      middle: mergeHouse(estate.scene.getObjectByName(TEMPLATE_NODES.middle)!),
-    };
+    await letPageRespond();
+    const corner = mergeHouse(estate.scene.getObjectByName(TEMPLATE_NODES.corner)!);
+    await letPageRespond();
+    const middle = mergeHouse(estate.scene.getObjectByName(TEMPLATE_NODES.middle)!);
+    await letPageRespond();
+    const templates = { corner, middle };
     for (const house of HOUSES) {
       const model = templates[house.kind].clone();
       model.position.set(house.x, house.level, 0);
@@ -236,8 +251,21 @@ export class EstateViewer {
       ...Object.entries(fixedMaterials).map(([name, option]) => this.setSurface({ materials: [name] }, option)),
       ...Object.values(surfaces).map((surface) => this.setSurface(surface, surface.options[surface.selected])),
     ]);
+    await this.#prepareFirstFrame();
+    if (this.#listeners.signal.aborted) return;
     this.show(this.#view);
-    if (!this.#listeners.signal.aborted) this.#renderer.setAnimationLoop((time) => this.#animate(time));
+    this.#renderer.setAnimationLoop((time) => this.#animate(time));
+  }
+
+  /** Uploading and compiling everything in one frame would freeze scrolling on phones. */
+  async #prepareFirstFrame() {
+    const { signal } = this.#listeners;
+    for (const texture of texturesIn(this.#scene)) {
+      if (signal.aborted) return;
+      this.#renderer.initTexture(texture);
+      await letPageRespond();
+    }
+    if (!signal.aborted) await this.#renderer.compileAsync(this.#scene, this.#camera);
   }
 
   #matchRoofTrim({ seams = false }: SurfaceOption) {
@@ -253,7 +281,9 @@ export class EstateViewer {
     const cached = this.#textures.get(key);
     if (cached) return cached;
 
-    const loading = new THREE.TextureLoader().loadAsync(textureUrl(name)).then((texture) => {
+    const loading = textureImages.loadAsync(textureUrl(name)).then((image) => {
+      const texture = new THREE.Texture(image);
+      texture.needsUpdate = true;
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.repeat.set(repeat, repeat);
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -497,6 +527,14 @@ function forEachMesh(root: THREE.Object3D, visit: (mesh: StandardMesh) => void) 
   root.traverse((node) => {
     if (node instanceof THREE.Mesh) visit(node as StandardMesh);
   });
+}
+
+function texturesIn(root: THREE.Object3D) {
+  const textures = new Set<THREE.Texture>();
+  forEachMesh(root, ({ material }) => {
+    for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value);
+  });
+  return textures;
 }
 
 /** The faded terrain edge is drawn before the window panes, and leaf edges are smoothed by MSAA. */

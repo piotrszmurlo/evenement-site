@@ -4,7 +4,7 @@ const INVESTMENT_PATH = '/inwestycje/sloneczna-polana-iv/';
 
 test.describe('Header', () => {
   test('floats over the hero until the page is scrolled', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/inwestycje/');
     const header = page.locator('[data-site-header]');
     await expect(header).toHaveAttribute('data-over-media');
     await page.mouse.wheel(0, 300);

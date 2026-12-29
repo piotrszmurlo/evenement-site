@@ -17,11 +17,11 @@ test.describe('Estate explorer', () => {
     await page.goto(INVESTMENT_PATH);
     const explorer = explorerIn(page);
 
-    await expect(page.getByText('776 100 zł').filter({ visible: true })).toHaveCount(4);
+    await expect(explorer.getByText('776 100 zł').filter({ visible: true })).toHaveCount(4);
     await explorer.getByRole('button', { name: /^SP4/ }).click();
     await expect(page).toHaveURL(/#sp4$/);
     const house = page.getByRole('region', { name: 'Dom SP4' });
-    await expect(house.getByRole('link', { name: 'Zapytaj o SP4' })).toBeVisible();
+    await expect(house.getByRole('link', { name: 'Zapytaj mailem o SP4' })).toBeVisible();
 
     await house.getByRole('button', { name: 'Wszystkie domy' }).click();
     await expect(house).toBeHidden();
@@ -52,9 +52,10 @@ test.describe('Estate explorer', () => {
     test.setTimeout(MODEL_LOAD_TIMEOUT_MS * 2);
     await page.goto(INVESTMENT_PATH);
     await startModel(page, 'ready');
-    await page.mouse.move(400, 400);
+    await explorerIn(page).locator('canvas').hover();
+    const scrollBefore = await page.evaluate(() => window.scrollY);
     await page.mouse.wheel(0, 400);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollBefore + 100);
   });
 
   test('without WebGL prices and plans stay available', async ({ page }) => {

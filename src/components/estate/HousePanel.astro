@@ -6,6 +6,7 @@ import { walkPosters } from '../../lib/estate/walk-posters';
 import { formatPln } from '../../lib/format';
 import { unitInquiryHref } from '../../lib/unit-inquiry';
 import { UNIT_STATUS_BADGES } from '../../lib/unit-status';
+import CallButton from '../CallButton.astro';
 import Icon from '../Icon.astro';
 import HouseFacts from './HouseFacts.astro';
 
@@ -55,12 +56,19 @@ const status = UNIT_STATUS_BADGES[unit.status];
     />
   </a>
 
-  <div class="grid auto-cols-fr grid-flow-col gap-3">
-    <a href={pageHref} class="btn-primary px-3">Wejdź do środka</a>
+  <div class="grid gap-3">
+    <a href={pageHref} class="btn-primary">Wejdź do środka</a>
     {unit.status !== 'sold' && (
-      <a href={unitInquiryHref(unit.unitNumber)} class="btn-accent px-3" data-astro-prefetch="hover">
-        Zapytaj o {unit.unitNumber}
-      </a>
+      <>
+        <CallButton label={`Zadzwoń w sprawie ${unit.unitNumber}`} />
+        <a
+          href={unitInquiryHref(unit.unitNumber)}
+          class="inline-flex min-h-[44px] items-center justify-center text-sm font-semibold underline underline-offset-4 hover:text-accent"
+          data-astro-prefetch="hover"
+        >
+          Zapytaj mailem o {unit.unitNumber}
+        </a>
+      </>
     )}
   </div>
 </section>

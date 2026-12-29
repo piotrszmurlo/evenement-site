@@ -123,7 +123,7 @@ export function initEstateStage(root: HTMLElement, signal: AbortSignal, options:
   });
 
   render();
-  if (canAffordModel()) whenIdle(startModel);
+  if (canAffordModel()) whenNearby(root, signal, () => whenIdle(startModel));
   return { select };
 }
 
@@ -155,6 +155,19 @@ function hasGraphicsCard() {
   const renderer = String(context.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER));
   context.getExtension('WEBGL_lose_context')?.loseContext();
   return !SOFTWARE_RENDERER.test(renderer);
+}
+
+function whenNearby(element: HTMLElement, signal: AbortSignal, task: () => void) {
+  const observer = new IntersectionObserver(
+    ([{ isIntersecting }]) => {
+      if (!isIntersecting) return;
+      observer.disconnect();
+      task();
+    },
+    { rootMargin: '100% 0px' },
+  );
+  observer.observe(element);
+  signal.addEventListener('abort', () => observer.disconnect());
 }
 
 function whenIdle(task: () => void) {

@@ -9,10 +9,11 @@ interface Props {
   poster: { landscape: ImageMetadata; portrait: ImageMetadata; alt: string; mirrored?: boolean };
   /** Adds the view from above and walking between rooms. */
   hasInterior?: boolean;
+  isFirstOnPage?: boolean;
 }
 
 const { landscape, portrait, alt, mirrored = false } = Astro.props.poster;
-const { hasInterior = false } = Astro.props;
+const { hasInterior = false, isFirstOnPage = false } = Astro.props;
 const [landscapeImage, portraitImage] = await Promise.all([
   getImage({ src: landscape, width: landscape.width }),
   getImage({ src: portrait, width: portrait.width }),
@@ -33,7 +34,8 @@ const views = [
         height={landscapeImage.attributes.height}
         alt={alt}
         class:list={['estate-poster absolute inset-0 h-full w-full object-cover', mirrored && '-scale-x-100']}
-        fetchpriority="high"
+        loading={isFirstOnPage ? 'eager' : 'lazy'}
+        fetchpriority={isFirstOnPage ? 'high' : undefined}
       />
     </picture>
   </div>

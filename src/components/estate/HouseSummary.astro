@@ -1,0 +1,26 @@
+---
+import type { Unit } from '../../lib/content';
+import { formatPln } from '../../lib/format';
+import { UNIT_STATUS_BADGES } from '../../lib/unit-status';
+
+interface Props {
+  unit: Unit;
+}
+
+const { unit } = Astro.props;
+const status = UNIT_STATUS_BADGES[unit.status];
+---
+
+<span class="font-heading text-lg font-semibold transition-colors group-hover:text-accent">
+  {unit.unitNumber}
+</span>
+<span>
+  <span class="block first-letter:uppercase">{unit.description}</span>
+  <span class="block text-sm text-text-muted">
+    {Math.round(unit.usableAreaM2)} m² · działka {unit.plotAreaM2.toLocaleString('pl-PL')} m²
+  </span>
+</span>
+<span class="text-right tabular-nums">
+  <span class="block font-semibold">{formatPln(unit.currentPrice.totalPrice)}</span>
+  <span class:list={['block text-sm', status.class]}>{status.label}</span>
+</span>

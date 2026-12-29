@@ -2,13 +2,17 @@
 import type { ImageMetadata } from 'astro';
 import type { Investment } from '../../lib/content';
 import { localSlide } from '../../lib/gallery';
-import entrance from '../../assets/estate/renders/1-entrance.webp';
-import gardens from '../../assets/estate/renders/2-gardens.webp';
-import livingRoom from '../../assets/estate/renders/3-living-room.webp';
-import kitchen from '../../assets/estate/renders/4-kitchen.webp';
-import bedroom from '../../assets/estate/renders/5-bedroom.webp';
-import frontRoom from '../../assets/estate/renders/6-front-room.webp';
-import bathroom from '../../assets/estate/renders/7-bathroom.webp';
+import entrance from '../../assets/estate/renders/01-entrance.webp';
+import frontDoor from '../../assets/estate/renders/02-front-door.webp';
+import street from '../../assets/estate/renders/03-street.webp';
+import gardens from '../../assets/estate/renders/04-gardens.webp';
+import gardensEast from '../../assets/estate/renders/05-gardens-east.webp';
+import aerial from '../../assets/estate/renders/06-aerial.webp';
+import livingRoom from '../../assets/estate/renders/07-living-room.webp';
+import kitchen from '../../assets/estate/renders/08-kitchen.webp';
+import bedroom from '../../assets/estate/renders/09-bedroom.webp';
+import frontRoom from '../../assets/estate/renders/10-front-room.webp';
+import bathroom from '../../assets/estate/renders/11-bathroom.webp';
 import Icon from '../Icon.astro';
 import InvestmentDescription from '../InvestmentDescription.astro';
 import InvestmentGallery from '../InvestmentGallery.astro';
@@ -24,7 +28,11 @@ const { prospectusUrl } = investment;
 
 const renders: [ImageMetadata, string][] = [
   [entrance, 'Wjazd na osiedle od strony ulicy'],
+  [frontDoor, 'Wejście i garaż domu narożnego'],
+  [street, 'Domy z podjazdami od strony ulicy'],
   [gardens, 'Ogrody za domami'],
+  [gardensEast, 'Ogrody i elewacja od strony wschodniej'],
+  [aerial, 'Osiedle z lotu ptaka'],
   [livingRoom, 'Salon z kuchnią, przykładowa aranżacja'],
   [kitchen, 'Kuchnia, przykładowa aranżacja'],
   [bedroom, 'Sypialnia na piętrze, przykładowa aranżacja'],

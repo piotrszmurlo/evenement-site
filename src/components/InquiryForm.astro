@@ -127,7 +127,8 @@ const labelClass = 'block text-sm font-semibold text-text';
         if (response.ok) {
           form.hidden = true;
           success.textContent = message;
-          success.focus();
+          success.focus({ preventScroll: true });
+          success.scrollIntoView({ block: 'center' });
         } else {
           const isOurMessage = response.headers.get('Content-Type')?.startsWith('text/plain');
           showError(isOurMessage ? message : CONNECTION_ERROR);

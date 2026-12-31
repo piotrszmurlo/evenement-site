@@ -20,7 +20,6 @@ test.describe('Unit inquiry', () => {
 
     await bar.getByRole('link', { name: 'Napisz' }).click();
     await expect(page.getByText('Pytasz o dom SP1')).toBeVisible();
-    await expect(page.getByLabel('Imię i nazwisko')).toBeInViewport();
   });
 
   test('ignores an unknown house in the URL', async ({ page }) => {

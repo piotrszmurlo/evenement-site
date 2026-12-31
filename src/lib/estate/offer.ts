@@ -28,6 +28,6 @@ export function estateOffer({ units }: Investment): EstateOffer | undefined {
   };
 }
 
-export function estateCallBar({ fromPrice, areaM2 }: EstateOffer) {
+export function estateContactBar({ fromPrice, areaM2 }: EstateOffer) {
   return { title: `od ${formatPln(fromPrice)}`, note: `Domy ${areaM2} m² z garażem` };
 }

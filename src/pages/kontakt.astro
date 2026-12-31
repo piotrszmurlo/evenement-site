@@ -14,66 +14,66 @@ const openUnitNumbers = (await getInvestments())
 
 <BaseLayout
   title={`Kontakt – deweloper Krupniki, Białystok | ${brand.name}`}
-  description={`Zadzwoń do ${brand.name}. Telefon, e-mail i dane dewelopera.`}
+  description={`Napisz przez formularz lub zadzwoń do ${brand.name}. Telefon, e-mail i dane dewelopera.`}
 >
   <section
     class="bg-dark text-primary-fg"
     aria-labelledby="kontakt-heading"
   >
     <div class="mx-auto max-w-site px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20">
-      <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
-        <div class="animate-rise space-y-8 motion-reduce:animate-none">
-          <div class="max-w-2xl space-y-8">
-            <h1
-              id="kontakt-heading"
-              class="font-heading text-[clamp(2.5rem,1rem+6vw,4.25rem)] font-semibold leading-[1.05] tracking-tight text-primary-fg"
-            >
-              Zadzwoń do nas
-            </h1>
+      <div class="grid gap-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16">
+        <div class="max-w-2xl animate-rise space-y-6 motion-reduce:animate-none sm:space-y-8">
+          <h1
+            id="kontakt-heading"
+            class="font-heading text-[clamp(2.5rem,1rem+6vw,4.25rem)] font-semibold leading-[1.05] tracking-tight text-primary-fg"
+          >
+            Skontaktuj się z&nbsp;nami
+          </h1>
 
-            <p class="max-w-md text-lead leading-relaxed text-primary-fg/75">
-              Porozmawiajmy o Twoim wymarzonym domu – chętnie odpowiemy na pytania
-              i umówimy spotkanie.
-            </p>
+          <p class="max-w-md text-lead leading-relaxed text-primary-fg/75">
+            Porozmawiajmy o Twoim wymarzonym domu – chętnie odpowiemy na pytania
+            i umówimy spotkanie.
+          </p>
 
-            <p
-              class="text-lead font-semibold text-primary-fg"
-              data-unit-inquiry
-              data-open-units={JSON.stringify(openUnitNumbers)}
-              hidden
-            >
-              Pytasz o dom <span class="text-accent" data-unit-inquiry-number></span>
-            </p>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <p class="topper text-primary-fg/65">
-                Deweloper
-              </p>
-              <p class="mt-2 text-xl font-semibold tracking-tight text-primary-fg sm:text-2xl">
-                Marek Szmurło
-              </p>
-            </div>
-
-            <a
-              href={phoneHref(contact.phone)}
-              class="btn-accent"
-            >
-              {formatPhone(contact.phone)}
-            </a>
-
-            <a
-              href={`mailto:${contact.email}`}
-              data-unit-inquiry-email={contact.email}
-              class="block text-lg font-semibold tracking-tight text-primary-fg underline-offset-4 transition-colors hover:text-accent hover:underline sm:text-xl"
-            >
-              {contact.email}
-            </a>
-          </div>
+          <p
+            class="text-lead font-semibold text-primary-fg"
+            data-unit-inquiry
+            data-open-units={JSON.stringify(openUnitNumbers)}
+            hidden
+          >
+            Pytasz o dom <span class="text-accent" data-unit-inquiry-number></span>
+          </p>
         </div>
 
-        <InquiryForm />
+        <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <InquiryForm />
+        </div>
+
+        <div class="animate-rise space-y-4 motion-reduce:animate-none lg:col-start-1">
+          <div>
+            <p class="topper text-primary-fg/65">
+              Deweloper
+            </p>
+            <p class="mt-2 text-xl font-semibold tracking-tight text-primary-fg sm:text-2xl">
+              Marek Szmurło
+            </p>
+          </div>
+
+          <a
+            href={phoneHref(contact.phone)}
+            class="btn-accent"
+          >
+            {formatPhone(contact.phone)}
+          </a>
+
+          <a
+            href={`mailto:${contact.email}`}
+            data-unit-inquiry-email={contact.email}
+            class="block text-lg font-semibold tracking-tight text-primary-fg underline-offset-4 transition-colors hover:text-accent hover:underline sm:text-xl"
+          >
+            {contact.email}
+          </a>
+        </div>
       </div>
     </div>
   </section>

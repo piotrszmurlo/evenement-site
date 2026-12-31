@@ -1,5 +1,6 @@
 ---
-import CallButton from './CallButton.astro';
+import CallLink from './CallLink.astro';
+import InquiryButton from './InquiryButton.astro';
 ---
 
 <section class="bg-dark py-20 sm:py-24 lg:py-28">
@@ -9,12 +10,10 @@ import CallButton from './CallButton.astro';
         Zapytaj o swój dom
       </h2>
       <p class="mx-auto mt-5 max-w-lg text-base leading-relaxed text-primary-fg/75 sm:text-lead">
-        Dzwonisz bezpośrednio do dewelopera. Powiemy, które domy są wolne i co jest w cenie, i umówimy spotkanie.
+        Piszesz bezpośrednio do dewelopera. Powiemy, które domy są wolne i co jest w cenie, i umówimy spotkanie.
       </p>
-      <CallButton class="mt-10" />
-      <p class="mt-4 text-sm text-primary-fg/75">
-        Wolisz napisać? <a href="/kontakt/" class="font-semibold text-primary-fg underline underline-offset-4">Zobacz adres e-mail</a>
-      </p>
+      <InquiryButton label="Napisz do nas" class="mt-10" />
+      <CallLink class="mt-2 text-primary-fg" />
     </div>
   </div>
 </section>

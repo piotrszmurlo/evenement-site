@@ -4,7 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import MobileCallBar from '../components/MobileCallBar.astro';
+import MobileContactBar from '../components/MobileContactBar.astro';
 import { brand } from '../config/brand';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
   image?: { path: string; alt: string; width?: number; height?: number };
   headerOverMedia?: boolean;
   noindex?: boolean;
-  callBar?: { title: string; note: string };
+  contactBar?: { title: string; note: string; unitNumber?: string };
   jsonLdNodes?: Record<string, unknown>[];
 }
 
@@ -23,7 +23,7 @@ const {
   image = brand.ogImage,
   headerOverMedia = false,
   noindex = false,
-  callBar,
+  contactBar,
   jsonLdNodes,
 } = Astro.props;
 
@@ -81,7 +81,7 @@ const imageUrl = new URL(image.path, Astro.site);
     <ClientRouter />
   </head>
 
-  <body class:list={['bg-background antialiased', callBar && 'pb-[4.3125rem] lg:pb-0']}>
+  <body class:list={['bg-background antialiased', contactBar && 'pb-[4.3125rem] lg:pb-0']}>
     <a
       class="sr-only focus:not-sr-only focus:absolute focus:z-[99999] focus:bg-primary focus:text-primary-fg focus:px-4 focus:py-2"
       href="#main"
@@ -96,6 +96,6 @@ const imageUrl = new URL(image.path, Astro.site);
     </main>
 
     <Footer />
-    {callBar && <MobileCallBar {...callBar} />}
+    {contactBar && <MobileContactBar {...contactBar} />}
   </body>
 </html>

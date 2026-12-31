@@ -2,7 +2,7 @@ export const brand = {
   name: 'Evenement',
   tagline: 'Wyjątkowe osiedla domów jednorodzinnych',
   heroLead: 'Kameralne inwestycje w Krupnikach – blisko lasu, ciszy i spokoju.',
-  seoTitle: 'Evenement - Deweloper Białystok | Domy w Krupnikach',
+  seoTitle: 'Evenement – Deweloper Białystok | Domy w Krupnikach',
   seoDescription:
     'Domy na sprzedaż w Krupnikach koło Białegostoku. Evenement – deweloper kameralnych osiedli domów w zabudowie szeregowej, blisko lasu, ciszy i spokoju.',
   locale: 'pl_PL',

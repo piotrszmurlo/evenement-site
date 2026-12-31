@@ -1,6 +1,7 @@
 export const UNIT_INQUIRY_PARAM = 'dom';
 
-export function unitInquiryHref(unitNumber: string): string {
+export function inquiryHref(unitNumber?: string): string {
+  if (!unitNumber) return '/kontakt/';
   return `/kontakt/?${new URLSearchParams({ [UNIT_INQUIRY_PARAM]: unitNumber })}`;
 }
 

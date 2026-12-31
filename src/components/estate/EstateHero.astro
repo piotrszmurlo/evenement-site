@@ -3,7 +3,8 @@ import type { Investment } from '../../lib/content';
 import { HANDOVER, type EstateOffer } from '../../lib/estate/offer';
 import { estateSlides } from '../../lib/estate/renders';
 import { formatPln, formatRooms } from '../../lib/format';
-import CallButton from '../CallButton.astro';
+import CallLink from '../CallLink.astro';
+import InquiryButton from '../InquiryButton.astro';
 import InvestmentGallery from '../InvestmentGallery.astro';
 import '../../styles/estate-hero.css';
 
@@ -43,8 +44,9 @@ const facts = offer && [`${offer.areaM2} m² z garażem`, formatRooms(offer.room
     )}
 
     <div class="mt-5 flex flex-wrap gap-3 lg:mt-8">
-      <CallButton class="hidden lg:inline-flex" />
+      <InquiryButton label="Zapytaj o dom" class="hidden lg:inline-flex" />
       <a href="#domy" class="btn-primary w-full sm:w-auto">Zobacz domy i ceny</a>
     </div>
+    <CallLink class="mt-2 hidden lg:block" />
   </div>
 </section>

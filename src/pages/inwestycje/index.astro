@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CTA from '../../components/CTA.astro';
 import FeaturedInvestment from '../../components/FeaturedInvestment.astro';
 import Icon from '../../components/Icon.astro';
 import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
@@ -7,7 +8,7 @@ import { brand } from '../../config/brand';
 import { Image } from 'astro:assets';
 import { getInvestments } from '../../lib/content';
 import { hasEstateModel } from '../../lib/estate/houses';
-import { estateCallBar, estateOffer } from '../../lib/estate/offer';
+import { estateContactBar, estateOffer } from '../../lib/estate/offer';
 import { investmentImageAlt } from '../../lib/investment-seo';
 import { cmsImage } from '../../lib/cms-image';
 
@@ -21,13 +22,13 @@ const completedInvestments = investments.filter((investment) => investment.sales
   title={`Inwestycje – domy w Krupnikach koło Białegostoku | ${brand.name}`}
   description={`Aktualne i zrealizowane inwestycje dewelopera ${brand.name} – kameralne osiedla w Krupnikach koło Białegostoku, w tym Słoneczna Polana.`}
   headerOverMedia={Boolean(featured)}
-  callBar={offer && estateCallBar(offer)}
+  contactBar={offer && estateContactBar(offer)}
 >
   {featured && (
     <FeaturedInvestment
       investment={featured}
       eyebrow="Domy na sprzedaż w Krupnikach koło Białegostoku"
-      ctaLabel="Zobacz szczegóły inwestycji"
+      ctaLabel="Zobacz domy i ceny"
       leadsPage
     />
   )}
@@ -167,4 +168,6 @@ const completedInvestments = investments.filter((investment) => investment.sales
       </div>
     </section>
   )}
+
+  <CTA />
 </BaseLayout>

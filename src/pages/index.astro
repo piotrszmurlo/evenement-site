@@ -6,7 +6,7 @@ import { brand } from '../config/brand';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getDeveloperContact, getHomepageGallery, getInvestments } from '../lib/content';
 import { hasEstateModel } from '../lib/estate/houses';
-import { estateCallBar, estateOffer } from '../lib/estate/offer';
+import { estateContactBar, estateOffer } from '../lib/estate/offer';
 import { investmentImageAlt } from '../lib/investment-seo';
 import { buildOrganizationJsonLd } from '../lib/organization-seo';
 
@@ -24,13 +24,13 @@ const jsonLdNodes = buildOrganizationJsonLd(await getDeveloperContact(), new URL
   description={brand.seoDescription}
   jsonLdNodes={jsonLdNodes}
   headerOverMedia
-  callBar={offer && estateCallBar(offer)}
+  contactBar={offer && estateContactBar(offer)}
 >
   {featured && (
     <FeaturedInvestment
       investment={featured}
       eyebrow="Aktualna inwestycja"
-      ctaLabel="Zobacz dostępne oferty"
+      ctaLabel="Zobacz domy i ceny"
       isFirstOnPage
     />
   )}

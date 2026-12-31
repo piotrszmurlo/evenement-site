@@ -10,7 +10,7 @@ import UnitAvailabilityTable from '../../../components/UnitAvailabilityTable.ast
 import { cmsImage, SOCIAL_IMAGE_FORMAT } from '../../../lib/cms-image';
 import { getInvestments } from '../../../lib/content';
 import { hasEstateModel } from '../../../lib/estate/houses';
-import { estateCallBar, estateOffer } from '../../../lib/estate/offer';
+import { estateContactBar, estateOffer } from '../../../lib/estate/offer';
 import { cmsGallery } from '../../../lib/gallery';
 import {
   buildInvestmentJsonLd,
@@ -41,7 +41,7 @@ const shareImage = coverImage
   description={investmentSeoDescription(investment)}
   image={shareImage}
   jsonLdNodes={buildInvestmentJsonLd(investment, pageUrl, new URL('/', Astro.site))}
-  callBar={offer && estateCallBar(offer)}
+  contactBar={offer && estateContactBar(offer)}
 >
   {hasEstateModel(investment) ? (
     <EstateInvestment investment={investment} offer={offer} />
@@ -60,7 +60,7 @@ const shareImage = coverImage
 
         <header class="mb-10 max-w-3xl">
           <p class="topper text-accent">
-            {investment.salesStatus === 'active' ? 'W sprzedaży' : 'Zakończona'}
+            {investment.salesStatus === 'active' ? 'W sprzedaży' : 'Zrealizowana'}
           </p>
           <h1 class="mt-3 font-heading text-h1 font-semibold tracking-tight text-text">
             {investment.name}

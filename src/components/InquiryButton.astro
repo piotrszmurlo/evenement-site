@@ -1,0 +1,20 @@
+---
+import { inquiryHref } from '../lib/unit-inquiry';
+
+interface Props {
+  label: string;
+  unitNumber?: string;
+  class?: string;
+}
+
+const { label, unitNumber, class: className } = Astro.props;
+---
+
+<a
+  href={inquiryHref(unitNumber)}
+  class:list={['btn-accent whitespace-nowrap', className]}
+  data-astro-prefetch="hover"
+  data-inquiry-button
+>
+  {label}
+</a>

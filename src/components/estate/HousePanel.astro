@@ -4,10 +4,10 @@ import type { Unit } from '../../lib/content';
 import type { House } from '../../lib/estate/houses';
 import { walkPosters } from '../../lib/estate/walk-posters';
 import { formatPln } from '../../lib/format';
-import { unitInquiryHref } from '../../lib/unit-inquiry';
 import { UNIT_STATUS_BADGES } from '../../lib/unit-status';
-import CallButton from '../CallButton.astro';
+import CallLink from '../CallLink.astro';
 import Icon from '../Icon.astro';
+import InquiryButton from '../InquiryButton.astro';
 import HouseFacts from './HouseFacts.astro';
 
 interface Props {
@@ -60,14 +60,8 @@ const status = UNIT_STATUS_BADGES[unit.status];
     <a href={pageHref} class="btn-primary">Wejdź do środka</a>
     {unit.status !== 'sold' && (
       <>
-        <CallButton label={`Zadzwoń w sprawie ${unit.unitNumber}`} />
-        <a
-          href={unitInquiryHref(unit.unitNumber)}
-          class="inline-flex min-h-[44px] items-center justify-center text-sm font-semibold underline underline-offset-4 hover:text-accent"
-          data-astro-prefetch="hover"
-        >
-          Zapytaj mailem o {unit.unitNumber}
-        </a>
+        <InquiryButton label={`Zapytaj o ${unit.unitNumber}`} unitNumber={unit.unitNumber} />
+        <CallLink class="-mt-2 text-center" />
       </>
     )}
   </div>

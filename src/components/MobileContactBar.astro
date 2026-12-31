@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import InquiryButton from './InquiryButton.astro';
+import { getDeveloperContact } from '../lib/content';
+import { formatPhone, phoneHref } from '../lib/format';
+
+interface Props {
+  title: string;
+  note: string;
+  unitNumber?: string;
+}
+
+const { title, note, unitNumber } = Astro.props;
+const { phone } = await getDeveloperContact();
+---
+
+<aside
+  class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-border bg-background px-4 py-2.5 lg:hidden"
+  aria-label="Szybki kontakt"
+>
+  <p class="min-w-0 leading-snug">
+    <span class="block font-heading font-semibold tabular-nums">{title}</span>
+    <span class="block truncate text-sm text-text-muted">{note}</span>
+  </p>
+  <div class="flex shrink-0 gap-2">
+    <a
+      href={phoneHref(phone)}
+      class="inline-flex size-12 items-center justify-center border border-border text-text"
+      aria-label={`Zadzwoń: ${formatPhone(phone)}`}
+      data-call-link
+    >
+      <Icon name="phone" class="size-5" />
+    </a>
+    <InquiryButton label="Napisz" unitNumber={unitNumber} class="px-5" />
+  </div>
+</aside>

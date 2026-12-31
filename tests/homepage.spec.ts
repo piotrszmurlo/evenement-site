@@ -9,8 +9,8 @@ test.describe('Homepage', () => {
     await expect(introduction).toBeVisible();
     const [bannerBox, introductionBox] = [await banner.boundingBox(), await introduction.boundingBox()];
     expect(bannerBox!.y).toBeLessThan(introductionBox!.y);
-    for (const button of await page.locator('[data-call-button]').all()) {
-      await expect(button).toHaveAttribute('href', /^tel:\+48\d{9}$/);
+    for (const link of await page.locator('[data-call-link]').all()) {
+      await expect(link).toHaveAttribute('href', /^tel:\+48\d{9}$/);
     }
   });
 

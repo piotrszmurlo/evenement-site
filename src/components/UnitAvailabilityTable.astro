@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import PriceHistory from './PriceHistory.astro';
 import type { Unit } from '../lib/content';
 import { formatAreaM2, formatPln, formatRooms } from '../lib/format';
-import { unitInquiryHref } from '../lib/unit-inquiry';
+import { inquiryHref } from '../lib/unit-inquiry';
 import { UNIT_STATUS_BADGES } from '../lib/unit-status';
 
 interface Props {
@@ -64,7 +64,7 @@ const { units } = Astro.props;
 
             {unit.status !== 'sold' && (
               <a
-                href={unitInquiryHref(unit.unitNumber)}
+                href={inquiryHref(unit.unitNumber)}
                 data-astro-prefetch="hover"
                 class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-text transition-colors hover:text-accent"
               >

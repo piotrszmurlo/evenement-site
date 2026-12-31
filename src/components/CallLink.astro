@@ -1,0 +1,20 @@
+---
+import { getDeveloperContact } from '../lib/content';
+import { formatPhone, phoneHref } from '../lib/format';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const { phone } = await getDeveloperContact();
+---
+
+<p class:list={['text-sm whitespace-nowrap', className]}>
+  lub zadzwoń:
+  <a
+    href={phoneHref(phone)}
+    class="inline-flex min-h-[44px] items-center font-semibold tabular-nums underline underline-offset-4 hover:text-accent"
+    data-call-link
+  >{formatPhone(phone)}</a>
+</p>

@@ -21,7 +21,7 @@ test.describe('Estate explorer', () => {
     await explorer.getByRole('button', { name: /^SP4/ }).click();
     await expect(page).toHaveURL(/#sp4$/);
     const house = page.getByRole('region', { name: 'Dom SP4' });
-    await expect(house.getByRole('link', { name: 'Zapytaj mailem o SP4' })).toBeVisible();
+    await expect(house.getByRole('link', { name: 'Zapytaj o SP4' })).toBeVisible();
 
     await house.getByRole('button', { name: 'Wszystkie domy' }).click();
     await expect(house).toBeHidden();

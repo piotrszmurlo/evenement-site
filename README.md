@@ -22,7 +22,7 @@ On WSL, use `pnpm dev:wsl` if `pnpm dev` fails or the server is unreachable from
 | `pnpm preview` | Serve the built site |
 | `pnpm check` | Type-check |
 | `pnpm test` | Browser tests (Playwright), against a production build |
-| `pnpm test:unit` | Formatting tests |
+| `pnpm test:unit` | Formatting and contact form tests |
 | `pnpm test:government-feed` | Government feed tests |
 | `pnpm generate-government-feed` | Regenerate `public/otwarte-dane/` |
 
@@ -36,10 +36,13 @@ On WSL, use `pnpm dev:wsl` if `pnpm dev` fails or the server is unreachable from
 | Colors, type scale, animations | `src/styles/theme.css` |
 | Fonts, site URL | `astro.config.mjs` |
 | Redirects and security headers | `public/_redirects`, `public/_headers` |
+| Contact form | `src/components/InquiryForm.astro`, emailed by `functions/api/kontakt.ts` |
 | dane.gov.pl price feed | `src/lib/government-export/`, described in `docs/government-data-feed.md` |
 
 ## Deployment
 
-Cloudflare Pages builds every push to `main` with `npm run build` and publishes `dist/`. It needs `NODE_VERSION=22` and the BaseHub credentials. A BaseHub webhook calls a Cloudflare deploy hook, so publishing content also rebuilds the site.
+Cloudflare Pages builds every push to `main` with `npm run build` and publishes `dist/`. It needs `NODE_VERSION=22` and the BaseHub credentials. The contact form function also needs `CLOUDFLARE_ACCOUNT_ID`, `EMAIL_SENDING_TOKEN` (secret, Email Sending permission), `INQUIRY_SENDER` (an address on a domain enabled for Email Sending) and `INQUIRY_RECIPIENT` (a verified Email Routing destination address).
+
+A BaseHub webhook calls a Cloudflare deploy hook, so publishing content also rebuilds the site.
 
 The `Generate Government Feed` GitHub Actions workflow runs daily and commits the refreshed feed to `main`.

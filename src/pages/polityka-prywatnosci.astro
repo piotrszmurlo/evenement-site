@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { brand } from '../config/brand';
+import { getDeveloperContact } from '../lib/content';
+import { formatNip, formatPhone, phoneHref } from '../lib/format';
+
+const { name, nip, email, phone, registeredAddress } = await getDeveloperContact();
+---
+
+<BaseLayout
+  title={`Polityka prywatności | ${brand.name}`}
+  description={`Jak ${brand.name} przetwarza dane osób, które kontaktują się przez stronę.`}
+>
+  <article class="mx-auto max-w-site px-4 py-section sm:px-6">
+    <div class="prose max-w-3xl prose-headings:font-heading prose-headings:text-text prose-p:text-text prose-li:text-text prose-a:text-text">
+      <h1>Polityka prywatności</h1>
+
+      <h2>Kto odpowiada za Twoje dane</h2>
+      <p>
+        Administratorem danych jest {name}, {registeredAddress.street}, {registeredAddress.postalCode}
+        {registeredAddress.city}{nip && `, NIP ${formatNip(nip)}`}. W sprawach dotyczących danych napisz na
+        <a href={`mailto:${email}`}>{email}</a> lub zadzwoń: <a href={phoneHref(phone)}>{formatPhone(phone)}</a>.
+      </p>
+
+      <h2>Jakie dane zbieramy i po co</h2>
+      <p>
+        Gdy wysyłasz formularz, otrzymujemy Twoje imię i nazwisko, numer telefonu lub adres e-mail, treść
+        wiadomości oraz numer domu, o który pytasz. Gdy piszesz lub dzwonisz bezpośrednio, otrzymujemy dane,
+        które sam nam podasz.
+      </p>
+      <p>Wykorzystujemy je, żeby:</p>
+      <ul>
+        <li>odpowiedzieć na pytanie o zakup domu i podjąć działania przed zawarciem umowy (art. 6 ust. 1 lit. b RODO),</li>
+        <li>
+          odpowiedzieć na inne wiadomości oraz ustalić, dochodzić lub bronić się przed roszczeniami, co jest naszym
+          prawnie uzasadnionym interesem (art. 6 ust. 1 lit. f RODO).
+        </li>
+      </ul>
+      <p>Podanie danych jest dobrowolne, ale bez nich nie będziemy mogli odpowiedzieć.</p>
+
+      <h2>Jak długo przechowujemy dane</h2>
+      <p>
+        Do zakończenia korespondencji, a potem nie dłużej niż 12 miesięcy. Jeśli zawrzemy umowę lub pojawią się
+        roszczenia, przechowujemy dane przez czas wymagany przepisami lub do przedawnienia roszczeń.
+      </p>
+
+      <h2>Komu przekazujemy dane</h2>
+      <p>Dane powierzamy dostawcom, dzięki którym działa strona i poczta:</p>
+      <ul>
+        <li>Cloudflare – hosting strony i wysyłka wiadomości z formularza,</li>
+        <li>Onet – skrzynka e-mail, na którą trafiają wiadomości.</li>
+      </ul>
+      <p>
+        Cloudflare może przetwarzać dane poza Europejskim Obszarem Gospodarczym, w tym w USA, z zastosowaniem
+        zabezpieczeń przewidzianych w RODO, takich jak decyzja Komisji Europejskiej stwierdzająca odpowiedni stopień
+        ochrony lub standardowe klauzule umowne.
+      </p>
+
+      <h2>Odwiedzanie strony</h2>
+      <p>
+        Nie używamy narzędzi analitycznych ani reklamowych. Podczas wczytywania strony Twój adres IP i podstawowe dane
+        przeglądarki otrzymują Cloudflare oraz BaseHub, z którego serwerów pobierane są zdjęcia. Na stronach inwestycji
+        wyświetlamy mapę Google, więc dane te otrzymuje także Google, które może zapisać własne pliki cookie.
+      </p>
+
+      <h2>Twoje prawa</h2>
+      <p>
+        Możesz zażądać dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania oraz
+        przeniesienia. Możesz też wnieść sprzeciw wobec przetwarzania opartego na naszym prawnie uzasadnionym
+        interesie. Jeśli uznasz, że naruszamy przepisy, możesz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.
+      </p>
+      <p>Nie podejmujemy decyzji w sposób zautomatyzowany i nie profilujemy.</p>
+    </div>
+  </article>
+</BaseLayout>

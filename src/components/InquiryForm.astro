@@ -1,0 +1,142 @@
+---
+import { getDeveloperContact } from '../lib/content';
+import { formatPhone, phoneHref } from '../lib/format';
+import { HONEYPOT_FIELD, INQUIRY_ENDPOINT, INQUIRY_LIMITS } from '../lib/inquiry';
+
+const { name: developerName, phone } = await getDeveloperContact();
+
+const inputClass =
+  'mt-2 block w-full border border-text-muted bg-background px-4 py-3 text-base text-text focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-primary';
+const labelClass = 'block text-sm font-semibold text-text';
+---
+
+<div class="bg-background p-6 text-text sm:p-8">
+  <h2 class="font-heading text-h3 font-semibold tracking-tight">Napisz do nas</h2>
+
+  <form
+    action={INQUIRY_ENDPOINT}
+    method="post"
+    class="mt-6 space-y-5"
+    data-astro-reload
+    data-inquiry-form
+  >
+    <input type="hidden" name="unit" data-inquiry-unit />
+
+    <div>
+      <label for="inquiry-name" class={labelClass}>Imię i nazwisko</label>
+      <input
+        id="inquiry-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        maxlength={INQUIRY_LIMITS.name}
+        class={inputClass}
+      />
+    </div>
+
+    <div>
+      <label for="inquiry-contact" class={labelClass}>Telefon lub e-mail</label>
+      <input
+        id="inquiry-contact"
+        name="contact"
+        type="text"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+        maxlength={INQUIRY_LIMITS.contact}
+        class={inputClass}
+        data-inquiry-contact
+      />
+    </div>
+
+    <div>
+      <label for="inquiry-message" class={labelClass}>Wiadomość</label>
+      <textarea
+        id="inquiry-message"
+        name="message"
+        rows="5"
+        required
+        maxlength={INQUIRY_LIMITS.message}
+        class={inputClass}></textarea>
+    </div>
+
+    <div class="sr-only" aria-hidden="true">
+      <label>
+        Zostaw to pole puste
+        <input type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
+
+    <button type="submit" class="btn-primary w-full disabled:opacity-60 sm:w-auto" data-inquiry-submit>
+      Wyślij wiadomość
+    </button>
+
+    <p class="text-sm leading-relaxed text-text-muted">
+      Administratorem danych jest {developerName}. Użyjemy ich, żeby odpowiedzieć na Twoją wiadomość.
+      Szczegóły i Twoje prawa opisuje <a href="/polityka-prywatnosci/" class="underline underline-offset-2 hover:text-text">polityka prywatności</a>.
+    </p>
+  </form>
+
+  <p class="mt-6 text-base font-semibold" role="status" tabindex="-1" data-inquiry-success></p>
+
+  <p class="mt-4 text-base font-semibold" role="alert" data-inquiry-error>
+    <span data-inquiry-error-text></span>
+    <a href={phoneHref(phone)} class="whitespace-nowrap underline underline-offset-2" data-inquiry-error-phone hidden>
+      Zadzwoń: {formatPhone(phone)}
+    </a>
+  </p>
+</div>
+
+<script>
+  import { onEachPage } from '../scripts/on-each-page';
+  import { isEmail, isPhone } from '../lib/inquiry';
+
+  const CONNECTION_ERROR = 'Nie udało się wysłać wiadomości.';
+
+  onEachPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-inquiry-form]');
+    const contact = document.querySelector<HTMLInputElement>('[data-inquiry-contact]');
+    const submit = document.querySelector<HTMLButtonElement>('[data-inquiry-submit]');
+    const success = document.querySelector<HTMLElement>('[data-inquiry-success]');
+    const errorText = document.querySelector<HTMLElement>('[data-inquiry-error-text]');
+    const errorPhone = document.querySelector<HTMLElement>('[data-inquiry-error-phone]');
+    if (!form || !contact || !submit || !success || !errorText || !errorPhone) return;
+
+    const showError = (message: string) => {
+      errorText.textContent = message;
+      errorPhone.hidden = !message;
+    };
+
+    const validateContact = () => {
+      const value = contact.value.trim();
+      const reachable = !value || isEmail(value) || isPhone(value);
+      contact.setCustomValidity(reachable ? '' : 'Podaj poprawny numer telefonu lub adres e-mail.');
+    };
+    contact.addEventListener('input', validateContact);
+    validateContact();
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      showError('');
+
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const message = await response.text();
+        if (response.ok) {
+          form.hidden = true;
+          success.textContent = message;
+          success.focus();
+        } else {
+          const isOurMessage = response.headers.get('Content-Type')?.startsWith('text/plain');
+          showError(isOurMessage ? message : CONNECTION_ERROR);
+        }
+      } catch {
+        showError(CONNECTION_ERROR);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  });
+</script>

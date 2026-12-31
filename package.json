@@ -17,7 +17,7 @@
     "check": "astro check",
     "generate-government-feed": "node scripts/generate-government-feed.mjs",
     "test": "playwright test",
-    "test:unit": "node --test tests/format.test.mjs",
+    "test:unit": "node --test tests/format.test.mjs tests/inquiry.test.mjs",
     "test:government-feed": "node --test tests/government-export.test.mjs",
     "test:ui": "playwright test --ui",
     "test:perf": "playwright test tests/performance.spec.ts",

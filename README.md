@@ -43,6 +43,8 @@ On WSL, use `pnpm dev:wsl` if `pnpm dev` fails or the server is unreachable from
 
 Cloudflare Pages builds every push to `main` with `npm run build` and publishes `dist/`. It needs `NODE_VERSION=22` and the BaseHub credentials. The contact form function also needs `CLOUDFLARE_ACCOUNT_ID`, `EMAIL_SENDING_TOKEN` (secret, Email Sending permission), `INQUIRY_SENDER` (an address on a domain enabled for Email Sending) and `INQUIRY_RECIPIENT` (a verified Email Routing destination address).
 
+Visits are counted by Cloudflare Web Analytics, enabled under the Pages project's Metrics tab. Cloudflare adds its script during deployment, so it is not in this repo. The privacy policy describes what it collects.
+
 A BaseHub webhook calls a Cloudflare deploy hook, so publishing content also rebuilds the site.
 
 The `Generate Government Feed` GitHub Actions workflow runs daily and commits the refreshed feed to `main`.

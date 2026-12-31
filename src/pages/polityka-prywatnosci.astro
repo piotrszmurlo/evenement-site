@@ -47,7 +47,7 @@ const { name, nip, email, phone, registeredAddress } = await getDeveloperContact
       <h2>Komu przekazujemy dane</h2>
       <p>Dane powierzamy dostawcom, dzięki którym działa strona i poczta:</p>
       <ul>
-        <li>Cloudflare – hosting strony i wysyłka wiadomości z formularza,</li>
+        <li>Cloudflare – hosting strony, statystyki odwiedzin i wysyłka wiadomości z formularza,</li>
         <li>Onet – skrzynka e-mail, na którą trafiają wiadomości.</li>
       </ul>
       <p>
@@ -58,7 +58,14 @@ const { name, nip, email, phone, registeredAddress } = await getDeveloperContact
 
       <h2>Odwiedzanie strony</h2>
       <p>
-        Nie używamy narzędzi analitycznych ani reklamowych. Podczas wczytywania strony Twój adres IP i podstawowe dane
+        Korzystamy z Cloudflare Web Analytics, żeby wiedzieć, ile osób odwiedza stronę, które podstrony oglądają
+        i skąd na nią trafiają. Narzędzie zbiera adres oglądanej podstrony i strony odsyłającej, kraj, rodzaj
+        przeglądarki, systemu i urządzenia oraz czas wczytywania. Nie zapisuje plików cookie, a my widzimy tylko
+        zbiorcze statystyki. Podstawą jest nasz prawnie uzasadniony interes, czyli poznanie zainteresowania ofertą
+        i ulepszanie strony (art. 6 ust. 1 lit. f RODO).
+      </p>
+      <p>
+        Nie używamy narzędzi reklamowych. Podczas wczytywania strony Twój adres IP i podstawowe dane
         przeglądarki otrzymują Cloudflare oraz BaseHub, z którego serwerów pobierane są zdjęcia. Na stronach inwestycji
         wyświetlamy mapę Google, więc dane te otrzymuje także Google, które może zapisać własne pliki cookie.
       </p>
